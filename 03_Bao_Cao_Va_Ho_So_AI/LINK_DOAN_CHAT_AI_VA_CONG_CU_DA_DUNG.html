@@ -141,6 +141,7 @@
     justify-content: space-between;
     gap: 12px;
   }
+  .chat-card.full { grid-column: 1 / -1; }
   .chat-tag { font-size: 12px; color: var(--accent); font-weight: 500; }
   .chat-card h3 { font-size: 16px; font-weight: 600; color: var(--text-primary); margin: 4px 0 6px; }
   .chat-card p { font-size: 13.5px; margin-bottom: 0; }
@@ -243,19 +244,19 @@
   <section>
     <div class="sec-head">
       <span class="sec-num mono">01</span>
-      <h2>Hai phiên trao đổi và phản biện với AI (tách riêng theo 2 nhánh sản phẩm)</h2>
+      <h2>Ba phiên trao đổi và phản biện với AI (tách riêng theo 3 nội dung)</h2>
     </div>
-    <p>Mỗi phiên hội thoại được tách độc lập, lưu đầy đủ câu hỏi ban đầu chưa chuẩn, quá trình nhận ra vấn đề để chỉnh lại câu hỏi, kiểm chứng thông số và phản biện lại AI:</p>
+    <p>Mỗi phiên hội thoại được tách độc lập chuẩn lớp 10, lưu đầy đủ nhận định ban đầu, quá trình tự điều chỉnh, so sánh điều kiện áp dụng, kiểm chứng thông số và phản biện lại AI:</p>
 
     <div class="chat-grid">
       <div class="chat-card">
         <div>
-          <div class="chat-tag mono">Phiên 01 · 7 lượt trao đổi</div>
+          <div class="chat-tag mono">Phiên 01 · 5 lượt trao đổi</div>
           <h3>Bản đồ sao quay bằng giấy (21° Bắc)</h3>
           <p>Điều chỉnh từ giả thuyết sai lỗ khoét tròn đồng tâm sang cửa sổ bầu dục vĩ độ 21° Bắc, phản biện mẫu 40°–50° Bắc nước ngoài, kiểm chứng chiều vòng ngày–giờ, xuất mã Python tạo bản in PDF A4 1:1 và chốt giới hạn khoa học.</p>
         </div>
-        <a class="chat-btn mono" href="https://share.gemini.google/XrHw2EdjWOl2" target="_blank" rel="noopener">
-          <span>https://share.gemini.google/XrHw2EdjWOl2</span>
+        <a class="chat-btn mono" href="https://share.gemini.google/4vq9AaJqBiOL" target="_blank" rel="noopener">
+          <span>https://share.gemini.google/4vq9AaJqBiOL</span>
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7"/>
             <polyline points="7 7 17 7 17 17"/>
@@ -265,12 +266,27 @@
 
       <div class="chat-card">
         <div>
-          <div class="chat-tag mono">Phiên 02 · 6 lượt trao đổi</div>
+          <div class="chat-tag mono">Phiên 02 · 4 lượt trao đổi</div>
           <h3>Mô phỏng bầu trời sao điện tử (Stellarium 3D)</h3>
           <p>Thử nghiệm bản Web HTML thấy phẳng nên chuyển sang Stellarium máy tính và so sánh với Stellarium Web, kiểm chứng độ cao Sao Bắc Cực ~21°, quy đổi 20:00 VN sang 13:00 UTC, viết kịch bản .ssc và tổng hợp 4 lỗi thực tế đã sửa.</p>
         </div>
-        <a class="chat-btn mono" href="https://share.gemini.google/VzkdoPvSJMS8" target="_blank" rel="noopener">
-          <span>https://share.gemini.google/VzkdoPvSJMS8</span>
+        <a class="chat-btn mono" href="https://share.gemini.google/wZIro5WAHg6e" target="_blank" rel="noopener">
+          <span>https://share.gemini.google/wZIro5WAHg6e</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"/>
+            <polyline points="7 7 17 7 17 17"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="chat-card full">
+        <div>
+          <div class="chat-tag mono">Phiên 03 · 5 lượt trao đổi · Chuẩn 5 thành phần đặt câu lệnh</div>
+          <h3>Hướng dẫn xác định phương hướng bằng sao tại vĩ độ 21° Bắc</h3>
+          <p>Trao đổi theo đúng 5 thành phần (Bối cảnh · Nhận định ban đầu · Vấn đề cần hỗ trợ · Cách thức hỗ trợ · Yêu cầu kiểm chứng): tìm hiểu cơ sở khoa học của các cách xác định phương hướng bằng sao (Gấu Lớn, Thiên Hậu, Lạp Hộ, Nam Thập Tự, phương pháp hai cọc), giải thích điều kiện áp dụng, lựa chọn phương án trong 2 tình huống thực địa cụ thể tại Kinh Môn và nhờ AI phản biện bảng hướng dẫn dự thảo.</p>
+        </div>
+        <a class="chat-btn mono" href="https://share.gemini.google/HlN8Ig2wNmXJ" target="_blank" rel="noopener">
+          <span>https://share.gemini.google/HlN8Ig2wNmXJ</span>
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7"/>
             <polyline points="7 7 17 7 17 17"/>
@@ -351,7 +367,7 @@
 
   <footer class="doc-footer">
     <span>Hồ sơ dự án Bản đồ sao quay 21° Bắc · Trường THPT Kinh Môn, phường Kinh Môn, Hải Phòng</span>
-    <span class="mono">28/11/2026</span>
+    <span class="mono">29/11/2026</span>
   </footer>
 </article>
 
