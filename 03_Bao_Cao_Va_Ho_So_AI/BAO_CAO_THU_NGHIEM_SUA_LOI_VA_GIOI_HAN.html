@@ -400,6 +400,10 @@
     margin-top: 20px;
   }
 
+  .img-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .img-grid.wide {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -463,7 +467,8 @@
     .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .meta-grid { grid-template-columns: 1fr; }
     .limit-list { grid-template-columns: 1fr; }
-    .img-grid { grid-template-columns: 1fr; }
+    .img-grid,
+    .img-grid.cols-3 { grid-template-columns: 1fr; }
     .coord-tag { display: none; }
     h1 { font-size: 26px; }
   }
@@ -644,22 +649,18 @@
       </table>
     </div>
 
-    <div class="img-grid">
+    <div class="img-grid cols-3">
       <figure class="evidence">
         <img src="anh_thuc_nghiem/fig08_thu_nghiem_tai_lop_10a.jpg" alt="Thành viên nhóm em thử xoay bản đồ sao quay và ghi chép kiểm chứng tại lớp học">
-        <figcaption><strong>Hình 03.</strong> Thành viên nhóm em thử xoay khớp ngày–giờ và ghi chép kiểm chứng vị trí các chòm sao trên bản đồ giấy ngay tại lớp học.</figcaption>
+        <figcaption><strong>Hình 03.</strong> Thử xoay khớp ngày–giờ và ghi chép kiểm chứng vị trí các chòm sao ngay tại lớp học.</figcaption>
       </figure>
       <figure class="evidence">
         <img src="anh_thuc_nghiem/fig04_doi_chieu_stellarium_laptop.jpg" alt="Kiểm chứng chéo vòng 1 giữa bản đồ sao quay giấy và bản đồ 360 độ trên phần mềm Stellarium">
-        <figcaption><strong>Hình 04.</strong> Kiểm chứng vòng 1 trong nhà: nhóm em đối chiếu trực tiếp vị trí các chòm sao giữa bản đồ giấy và bản đồ toàn thiên cầu 360° trên phần mềm Stellarium.</figcaption>
+        <figcaption><strong>Hình 04.</strong> Kiểm chứng vòng 1 trong nhà: đối chiếu trực tiếp bản đồ giấy với bản đồ 360° trên Stellarium.</figcaption>
       </figure>
       <figure class="evidence">
         <img src="anh_thuc_nghiem/fig05_thuc_dia_san_truong_thpt_kinh_mon.jpg" alt="Nhóm em kiểm chứng thực địa buổi tối ngày 29/11/2026 tại sân Trường THPT Kinh Môn">
-        <figcaption><strong>Hình 05.</strong> Kiểm chứng vòng 2 ngoài thực địa tối 29/11/2026 của nhóm em ngay tại sân Trường THPT Kinh Môn (khu vực nhà A và biểu trưng 60 năm 1966–2026).</figcaption>
-      </figure>
-      <figure class="evidence">
-        <img src="anh_thuc_nghiem/fig06_gioi_han_anh_sang_va_vat_can.jpg" alt="Thực địa buổi tối tại sân Trường THPT Kinh Môn cho thấy ánh đèn tòa nhà và vật cản chân trời thấp">
-        <figcaption><strong>Hình 06.</strong> Ghi nhận thực địa ánh sáng và tầm nhìn tối 29/11 tại sân trường: đèn vàng chiếu sáng dãy nhà học làm sáng nền trời (Bortle 6–8) và mái nhà che vùng chân trời dưới 15°.</figcaption>
+        <figcaption><strong>Hình 05.</strong> Kiểm chứng vòng 2 ngoài thực địa tối 29/11/2026 ngay tại sân Trường THPT Kinh Môn.</figcaption>
       </figure>
     </div>
   </section>
@@ -754,11 +755,11 @@
     <div class="img-grid">
       <figure class="evidence">
         <img src="anh_thuc_nghiem/fig02_ban_nhap_thu_nghiem_vong1.jpg" alt="Bản in thử nghiệm đen trắng vòng đầu tiên trước khi hiệu chỉnh địa danh và tỷ lệ in màu">
-        <figcaption><strong>Hình 07.</strong> Bản in thử đen trắng vòng đầu khi nhóm em tự đo cắt đường bầu dục và phát hiện lỗi địa danh, co tỷ lệ để hiệu chỉnh sang bản màu 300 gsm (Hình 02).</figcaption>
+        <figcaption><strong>Hình 06.</strong> Bản in thử đen trắng vòng đầu khi nhóm em tự đo cắt đường bầu dục và phát hiện lỗi địa danh, co tỷ lệ để hiệu chỉnh sang bản màu 300 gsm (Hình 02).</figcaption>
       </figure>
       <figure class="evidence">
         <img src="anh_thuc_nghiem/fig07_kiem_tra_kich_ban_stellarium.jpg" alt="Nhóm em rà soát kịch bản Stellarium và kiểm tra lưới xích đạo quanh Sao Bắc Cực trên máy tính">
-        <figcaption><strong>Hình 08.</strong> Nhóm em kiểm tra tọa độ 20.99° N, 106.55° E, chỉnh múi giờ Việt Nam và rà soát kịch bản nhật động trên Stellarium sau khi ép chạy card rời đạt 60 FPS.</figcaption>
+        <figcaption><strong>Hình 07.</strong> Nhóm em kiểm tra tọa độ 20.99° N, 106.55° E, chỉnh múi giờ Việt Nam và rà soát kịch bản nhật động trên Stellarium sau khi ép chạy card rời đạt 60 FPS.</figcaption>
       </figure>
     </div>
   </section>
@@ -823,7 +824,7 @@
     <div class="img-grid wide">
       <figure class="evidence">
         <img class="pano-img" src="anh_thuc_nghiem/fig09_panorama_360_thpt_kinh_mon.jpg" alt="Ảnh toàn cảnh 360 độ chụp thật tại sân Trường THPT Kinh Môn đã tách nền trời trong suốt cho Stellarium">
-        <figcaption><strong>Hình 09.</strong> Ảnh toàn cảnh 360° chụp thật ngay giữa sân Trường THPT Kinh Môn (rõ Nhà Bộ Môn, Nhà D và Nhà A) đã được nhóm em tách nền trời trong suốt và đóng gói vào <code>landscape_thpt_kinh_mon</code> thay thế hoàn toàn ảnh nền mặc định trên Stellarium 26.3.</figcaption>
+        <figcaption><strong>Hình 08.</strong> Ảnh toàn cảnh 360° chụp thật ngay giữa sân Trường THPT Kinh Môn (rõ Nhà Bộ Môn, Nhà D và Nhà A) đã được nhóm em tách nền trời trong suốt và đóng gói vào <code>landscape_thpt_kinh_mon</code> thay thế hoàn toàn ảnh nền mặc định trên Stellarium 26.3.</figcaption>
       </figure>
     </div>
 
