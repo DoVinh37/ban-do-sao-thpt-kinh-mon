@@ -22,7 +22,7 @@ Thanh vien: Nguyen Do Vinh, Nguyen Do Ngoc Diep, Truong Kim Ngan, Pham Tuan Dung
 3. TONG HOP TAT CA CONG CU AI, PHAN MEM VA TRANG WEB DA SU DUNG:
    - Google Gemini (https://gemini.google.com/): Thao luan, phan bien kien thuc thien van, kiem chung cong thuc 21°N va viet ma Python / kich ban .ssc.
    - Antigravity: Moi truong dieu phoi ky thuat (do kiem PDF 1:1, dong bo cau hinh Stellarium, dong goi va day GitHub Pages).
-   - Skill / Repo unslop (https://heydamir.design/unslop): Toi uu lai giao dien trang web cong du an va bao cao khoa hoc.
+   - Skill / Repo unslop (https://heydamir.design/unslop) & ThreeUI Community — ConstellationField (https://github.com/MengTo/threeui, MIT): Toi uu giao dien khoa hoc va tich hop nen chom sao tuong tac chay muot ca khi mo offline.
    - Stellarium 26.3 ban may tinh (https://stellarium.org/): Mo phong vom troi 3D tai Truong THPT Kinh Mon (20.9874° N, 106.5505° E), chay kich ban .ssc.
    - Stellarium Web (https://stellarium-web.org/): Mo phong nhanh tren dien thoai/trinh duyet khong can cai dat.
    - Python (matplotlib, numpy, PyMuPDF — https://matplotlib.org/): Ve 33 chom sao, lo bau duc 21°N va xuat ban in PDF A4 ty le 1:1 (thuoc 5,0 cm).
