@@ -392,6 +392,56 @@
     word-break: break-all;
   }
 
+  /* Field & Lab Evidence Figures */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .img-grid.single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+
+  figure.evidence {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    page-break-inside: avoid;
+  }
+
+  figure.evidence img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background-color: #161412;
+  }
+
+  figure.evidence img.contain-wheel {
+    object-fit: contain;
+    background-color: #e9e4da;
+    padding: 8px;
+  }
+
+  figure.evidence figcaption {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    padding: 10px 14px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  figure.evidence figcaption strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
   .doc-footer {
     margin-top: 32px;
     padding-top: 16px;
@@ -408,6 +458,7 @@
     .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .meta-grid { grid-template-columns: 1fr; }
     .limit-list { grid-template-columns: 1fr; }
+    .img-grid { grid-template-columns: 1fr; }
     .coord-tag { display: none; }
     h1 { font-size: 26px; }
   }
@@ -496,7 +547,7 @@
     </div>
     <div class="meta-field">
       <label for="fDate">Ngày hoàn thiện</label>
-      <input id="fDate" class="mono" type="text" value="25/11/2026">
+      <input id="fDate" class="mono" type="text" value="29/11/2026">
     </div>
     <div class="meta-field full">
       <label for="fTeam">Thành viên nhóm (5 học sinh)</label>
@@ -516,6 +567,17 @@
       <li><strong>Khả năng điều chỉnh quanh năm:</strong> Dù lấy 20:00 làm mốc đối chiếu chuẩn, mẫu bản đồ sao quay giấy và điện tử đều xoay điều chỉnh được cho bất kỳ ngày và giờ nào trong cả 365 ngày nhờ hai vòng chia ngược chiều (vòng ngày/tháng cùng chiều kim đồng hồ, vòng 24 giờ ngược chiều kim đồng hồ).</li>
       <li><strong>Hai sản phẩm song hành:</strong> (1) Bản đồ sao quay giấy xuất từ mã Python <code>tao_ban_do_sao.py</code> ra PDF 2 trang A4 chuẩn 1:1 kèm thước kiểm <code>5,0 cm</code>; (2) Mô phỏng bầu trời điện tử gồm <strong>Stellarium 26.3</strong> (tệp <code>user_locations.txt</code> và kịch bản <code>thpt_kinh_mon_sky_demo.ssc</code>) cùng ứng dụng Web offline <code>ban_do_sao_quay_thpt_kinh_mon.html</code> (195 sao J2000).</li>
     </ul>
+
+    <div class="img-grid">
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig01_che_tao_va_do_thuoc.jpg" alt="Nhóm học sinh lớp 10A chế tạo, cắt bìa cứng và đo kiểm tỷ lệ bản đồ sao quay bằng thước kẻ">
+        <figcaption><strong>Hình 01.</strong> Nhóm học sinh lớp 10A cùng cắt bìa gia cố mặt che và đo kiểm trực tiếp tỷ lệ đường kính bản in A4 bằng thước kẻ kim loại.</figcaption>
+      </figure>
+      <figure class="evidence">
+        <img class="contain-wheel" src="anh_thuc_nghiem/fig03_ban_do_sao_mau_hoan_thien.jpg" alt="Bản đồ sao quay giấy hoàn thiện in màu bìa cứng cho Trường THPT Kinh Môn">
+        <figcaption><strong>Hình 02.</strong> Sản phẩm bản đồ sao quay giấy hoàn thiện in màu bìa cứng, đúng địa danh Trường THPT Kinh Môn (phường Kinh Môn, Hải Phòng), vòng ngày khớp khít vạch 24 giờ.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <!-- 02 -->
@@ -575,6 +637,17 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="img-grid">
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig04_doi_chieu_stellarium_laptop.jpg" alt="Kiểm chứng chéo vòng 1 giữa bản đồ sao quay giấy và bản đồ 360 độ trên phần mềm Stellarium">
+        <figcaption><strong>Hình 03.</strong> Kiểm chứng vòng 1 trong nhà: đối chiếu trực tiếp vị trí các chòm sao giữa bản đồ sao quay giấy và bản đồ toàn thiên cầu 360° trên phần mềm Stellarium.</figcaption>
+      </figure>
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig05_thuc_dia_san_truong_thpt_kinh_mon.jpg" alt="Nhóm học sinh kiểm chứng thực địa buổi tối ngày 29/11/2026 tại sân Trường THPT Kinh Môn">
+        <figcaption><strong>Hình 04.</strong> Kiểm chứng vòng 2 ngoài thực địa tối 29/11/2026 ngay tại sân Trường THPT Kinh Môn (khu vực nhà A và biểu trưng 60 năm 1966–2026).</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -664,6 +737,17 @@
         </tbody>
       </table>
     </div>
+
+    <div class="img-grid">
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig02_ban_nhap_thu_nghiem_vong1.jpg" alt="Bản in thử nghiệm đen trắng vòng đầu tiên trước khi hiệu chỉnh địa danh và tỷ lệ in màu">
+        <figcaption><strong>Hình 05.</strong> Bản in thử đen trắng vòng đầu khi nhóm tự đo kiểm đường cắt bầu dục và phát hiện lỗi lệch địa danh, co tỷ lệ để hiệu chỉnh sang bản màu 300 gsm (Hình 02).</figcaption>
+      </figure>
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig07_kiem_tra_kich_ban_stellarium.jpg" alt="Hai học sinh rà soát kịch bản Stellarium và kiểm tra lưới xích đạo quanh Sao Bắc Cực trên máy tính">
+        <figcaption><strong>Hình 06.</strong> Kiểm tra cấu hình tọa độ 20.99° N, 106.55° E, chỉnh múi giờ Việt Nam và rà soát kịch bản nhật động trên Stellarium sau khi ép chạy card rời đạt 60 FPS.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <!-- 04 -->
@@ -721,6 +805,13 @@
         </div>
         <p>Stellarium bản máy tính cần cài đặt và GPU ổn định để đạt 60 FPS; bản Web HTML mới có 195 sao sáng; nền landscape chưa có ảnh panorama 360° chụp thật ngay giữa sân trường.</p>
       </div>
+    </div>
+
+    <div class="img-grid single">
+      <figure class="evidence">
+        <img src="anh_thuc_nghiem/fig06_gioi_han_anh_sang_va_vat_can.jpg" alt="Thực địa buổi tối tại sân Trường THPT Kinh Môn cho thấy ánh đèn tòa nhà và vật cản chân trời thấp">
+        <figcaption><strong>Hình 07.</strong> Minh chứng thực địa cho Giới hạn 05 tại sân Trường THPT Kinh Môn tối 29/11/2026: đèn chiếu sáng dãy nhà học làm sáng nền trời (Bortle 6–8), đồng thời mái nhà 2–3 tầng và hàng cây che khuất vùng chân trời thấp dưới 12°–15°.</figcaption>
+      </figure>
     </div>
 
     <div class="note-block">
