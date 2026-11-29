@@ -18,8 +18,9 @@ core.setObserverLocation(106.55, 20.99, 10, 1, "Truong THPT Kinh Mon", "Earth");
 core.setDate("2026-11-24T13:00:00", "utc");
 core.setTimeRate(0); // Dung thoi gian de thuyet trinh
 
-// Bat cac lop hien thi co ban
+// Bat cac lop hien thi co ban va nap khung canh 360 thuc te san truong THPT Kinh Mon
 LandscapeMgr.setFlagLandscape(true);
+LandscapeMgr.setCurrentLandscapeID("landscape_thpt_kinh_mon");
 LandscapeMgr.setFlagAtmosphere(true);
 LandscapeMgr.setFlagCardinalPoints(true);
 
