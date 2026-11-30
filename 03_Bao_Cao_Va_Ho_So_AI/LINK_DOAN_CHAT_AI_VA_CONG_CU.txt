@@ -3,14 +3,14 @@ Du an Chuyen de Vat li 10 — Nhom em lop 10A1 — Truong THPT Kinh Mon (Phuong 
 Thanh vien nhom em: Nguyen Do Vinh, Nguyen Do Ngoc Diep, Truong Kim Ngan, Pham Tuan Dung, Mac Duy Nam
 ========================================================================================
 
-1. BA PHIEN DOAN CHAT TRAO DOI & PHAN BIEN VOI AI (CHUAN LOP 10):
+1. BA PHIEN DOAN CHAT TRAO DOI & PHAN BIEN VOI AI:
    - Phien 01 — Ban do sao quay bang giay (5 luot):
      https://share.gemini.google/4vq9AaJqBiOL
 
    - Phien 02 — Mo phong bau troi sao dien tu / Stellarium (4 luot):
      https://share.gemini.google/wZIro5WAHg6e
 
-   - Phien 03 — Huong dan xac dinh phuong huong bang sao theo 5 thanh phan (5 luot):
+   - Phien 03 — Huong dan xac dinh phuong huong bang sao tai vi do 21° Bac (5 luot):
      https://share.gemini.google/9xeaGimDzeWi
 
 2. TRANG WEB CONG DU AN & MA NGUON TRUC TUYEN:
