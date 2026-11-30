@@ -679,6 +679,66 @@
     border-bottom-color: #f0cf7b;
   }
 
+  /* Field & Product Photo Showcase */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .gallery-card {
+    background-color: rgba(17, 20, 28, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px rgba(0, 0, 0, 0.24);
+    transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+  }
+
+  .gallery-card:hover {
+    border-color: rgba(217, 180, 90, 0.42);
+    transform: translateY(-2px);
+  }
+
+  .gallery-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    background-color: #07080d;
+  }
+
+  .gallery-body {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gallery-tag {
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  .gallery-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+
+  .gallery-foot {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   /* Footer */
   footer {
     max-width: 1200px;
@@ -720,6 +780,10 @@
     .nav-coord { display: none; }
     .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ledger-row { grid-template-columns: 1fr; gap: 8px; }
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .gallery-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -742,6 +806,7 @@
     </a>
     <nav class="nav-links" aria-label="Điều hướng chính">
       <a href="#san-pham">Sản phẩm</a>
+      <a href="#anh-thuc-nghiem">Ảnh thực nghiệm</a>
       <a href="#ho-so-ai">Hồ sơ tương tác AI</a>
       <a href="#cong-cu">Công cụ đã dùng</a>
       <a href="03_Bao_Cao_Va_Ho_So_AI/BAO_CAO_THU_NGHIEM_SUA_LOI_VA_GIOI_HAN.html">Báo cáo thử nghiệm</a>
@@ -1000,6 +1065,18 @@
             <span class="action-meta mono">In / Lưu PDF</span>
           </a>
 
+          <a class="action-row" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.html">
+            <span class="action-row-main">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span class="action-title">Album tổng hợp 10 ảnh minh chứng dự án</span>
+            </span>
+            <span class="action-meta mono">In / Lưu PDF</span>
+          </a>
+
           <a class="action-row" href="03_Bao_Cao_Va_Ho_So_AI/LINK_DOAN_CHAT_AI_VA_CONG_CU_DA_DUNG.html">
             <span class="action-row-main">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -1112,6 +1189,57 @@
     </div>
   </section>
 
+  <!-- Curated Field & Product Photos -->
+  <section class="section" id="anh-thuc-nghiem">
+    <div class="section-head">
+      <h2>Hình ảnh sản phẩm và kiểm chứng thực nghiệm</h2>
+      <p>Trích chọn từ bộ 10 ảnh minh chứng quá trình chế tạo, đối chiếu Stellarium và thực địa sân trường</p>
+    </div>
+
+    <div class="gallery-grid">
+      <a class="gallery-card" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.html">
+        <img src="04_Video_Va_Anh_Minh_Chung/Anh_Du_An_Tong_Hop/03_San_pham_ban_do_sao_giay_hoan_thien.jpg" alt="Bản đồ sao quay giấy 21 độ Bắc hoàn thiện của Trường THPT Kinh Môn" loading="lazy">
+        <div class="gallery-body">
+          <span class="gallery-tag mono">01 · Sản phẩm giấy</span>
+          <span class="gallery-title">Bản đồ sao quay giấy hoàn thiện 21° Bắc</span>
+        </div>
+      </a>
+
+      <a class="gallery-card" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.html">
+        <img src="04_Video_Va_Anh_Minh_Chung/Anh_Du_An_Tong_Hop/05_Doi_chieu_ban_giay_voi_Stellarium_Mobile.jpg" alt="Đối chiếu trực tiếp bản đồ sao giấy với Stellarium Mobile tại mốc 20:06" loading="lazy">
+        <div class="gallery-body">
+          <span class="gallery-tag mono">02 · Đối chiếu Mobile</span>
+          <span class="gallery-title">So khớp trực tiếp bản giấy với Stellarium Mobile</span>
+        </div>
+      </a>
+
+      <a class="gallery-card" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.html">
+        <img src="04_Video_Va_Anh_Minh_Chung/Anh_Du_An_Tong_Hop/08_Kiem_chung_thuc_dia_san_truong_THPT_Kinh_Mon.jpg" alt="Nhóm em kiểm chứng thực địa tối 29/11 tại sân Trường THPT Kinh Môn" loading="lazy">
+        <div class="gallery-body">
+          <span class="gallery-tag mono">03 · Thực địa sân trường</span>
+          <span class="gallery-title">Quan sát buổi tối 29/11 tại sân Trường THPT Kinh Môn</span>
+        </div>
+      </a>
+
+      <a class="gallery-card" href="02_Mo_Phong_Dien_Tu/vom_troi_3d_thpt_kinh_mon.html">
+        <img src="04_Video_Va_Anh_Minh_Chung/Anh_Du_An_Tong_Hop/10_Vom_troi_sao_3D_WebGL_san_truong.jpg" alt="Ứng dụng Vòm trời sao 3D WebGL trên nền toàn cảnh 360 độ sân Trường THPT Kinh Môn" loading="lazy">
+        <div class="gallery-body">
+          <span class="gallery-tag mono">04 · Vòm trời 3D WebGL</span>
+          <span class="gallery-title">Mô phỏng 3D 360° sân trường thật trên trình duyệt</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="gallery-foot" style="gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-secondary" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.pdf" target="_blank">
+        <span>Tải file PDF tổng hợp 10 ảnh</span>
+      </a>
+      <a class="btn btn-secondary" href="04_Video_Va_Anh_Minh_Chung/TONG_HOP_ANH_DU_AN_THPT_KINH_MON.html">
+        <span>Xem trọn bộ 10 ảnh minh chứng</span>
+      </a>
+    </div>
+  </section>
+
   <!-- AI Interaction Ledger -->
   <section class="section" id="ho-so-ai">
     <div class="section-head">
@@ -1210,10 +1338,10 @@
             <td>Mô phỏng vòm trời 3D tại Trường THPT Kinh Môn (20.9874° N, 106.5505° E), chạy kịch bản tự động .ssc và kiểm chứng chéo bản giấy.</td>
           </tr>
           <tr>
-            <td><strong>Mô phỏng trực tuyến</strong></td>
-            <td><strong>Stellarium Web</strong></td>
+            <td><strong>Mô phỏng trực tuyến &amp; di động</strong></td>
+            <td><strong>Stellarium Web &amp; Stellarium Mobile</strong></td>
             <td><a class="tools-link mono" href="https://stellarium-web.org/" target="_blank" rel="noopener">stellarium-web.org</a></td>
-            <td>Xem nhanh bầu trời sao trên điện thoại và máy yếu mà không cần cài phần mềm.</td>
+            <td>Đối chiếu trực tiếp bầu trời sao trên điện thoại cạnh bản đồ giấy tại tọa độ Kinh Môn và xem nhanh không cần cài đặt.</td>
           </tr>
           <tr>
             <td><strong>Xuất bản in 1:1</strong></td>
