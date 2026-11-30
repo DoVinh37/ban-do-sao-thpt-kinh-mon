@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vòm trời sao 3D thực tế 360° — Trường THPT Kinh Môn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070910;
+    --panel: rgba(11, 14, 22, 0.78);
+    --raised: rgba(22, 27, 40, 0.84);
+    --hairline: rgba(238, 240, 245, 0.11);
+    --hairline-strong: rgba(238, 240, 245, 0.22);
+    --text-primary: #eef0f5;
+    --text-secondary: #a8b0c2;
+    --text-muted: #78829a;
+    --accent: #d9b45a;
+    --accent-soft: rgba(217, 180, 90, 0.16);
+    --cyan: #6ec3ff;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Layered 3D Viewport: Sky Stars -> WebGL 360 School Dome -> Labels & Reticles */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    cursor: grab;
+  }
+  #viewport:active { cursor: grabbing; }
+
+  .stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #skyCanvas { z-index: 1; }
+  #domeCanvas { z-index: 2; pointer-events: none; }
+  #hudCanvas { z-index: 3; pointer-events: none; }
+
+  /* Night mode red filter */
+  body.night-mode #viewport {
+    filter: sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.76);
+  }
+  body.night-mode .glass {
+    border-color: rgba(220, 60, 60, 0.32);
+  }
+  body.night-mode {
+    --accent: #ef5350;
+    --cyan: #ff8a80;
+  }
+
+  .glass {
+    background-color: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hairline);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.38);
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 20;
+    height: 48px;
+    border-radius: 12px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background-color: var(--raised);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .back-btn:hover { color: var(--text-primary); border-color: var(--hairline-strong); }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .tel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .tel-chip strong { color: var(--accent); font-weight: 500; }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background-color: var(--raised);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .pill-btn:hover { color: var(--text-primary); border-color: var(--hairline-strong); }
+  .pill-btn.active {
+    background-color: var(--accent-soft);
+    border-color: rgba(217, 180, 90, 0.5);
+    color: var(--accent);
+  }
+
+  /* Right Control Drawer */
+  .drawer {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    bottom: 84px;
+    width: 300px;
+    z-index: 18;
+    border-radius: 14px;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+  }
+  .drawer.is-hidden {
+    transform: translateX(324px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .drawer-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .drawer-sec:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .sec-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .field-row strong { color: var(--text-primary); font-weight: 500; }
+
+  input[type="date"], input[type="text"], select {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background-color: rgba(7, 9, 16, 0.85);
+    color: var(--text-primary);
+    color-scheme: dark;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  select option {
+    background-color: #101422;
+    color: #eef0f5;
+  }
+  .drawer, .search-list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(217, 180, 90, 0.34) transparent;
+  }
+  .drawer::-webkit-scrollbar, .search-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .drawer::-webkit-scrollbar-track, .search-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .drawer::-webkit-scrollbar-thumb, .search-list::-webkit-scrollbar-thumb {
+    background: rgba(217, 180, 90, 0.28);
+    border-radius: 999px;
+  }
+  .drawer::-webkit-scrollbar-thumb:hover, .search-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(217, 180, 90, 0.5);
+  }
+  input[type="date"]:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+
+  .mini-btn {
+    height: 29px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--hairline);
+    background-color: var(--raised);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 140ms var(--ease);
+  }
+  .mini-btn:hover { color: var(--text-primary); border-color: var(--hairline-strong); }
+  .mini-btn.active {
+    background-color: var(--accent-soft);
+    border-color: rgba(217, 180, 90, 0.5);
+    color: var(--accent);
+  }
+
+  /* Inspector Card */
+  .info-card {
+    background-color: rgba(7, 9, 16, 0.65);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .info-name { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+  .info-meta { font-size: 11.5px; color: var(--accent); }
+  .info-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+
+  .search-list {
+    max-height: 136px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .search-opt {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background-color: rgba(7, 9, 16, 0.55);
+    border: 1px solid transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .search-opt:hover { border-color: rgba(217, 180, 90, 0.45); background-color: var(--raised); }
+  .search-opt small { color: var(--text-muted); font-size: 11px; }
+
+  /* Bottom Control Dock */
+  .dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+    min-height: 58px;
+    border-radius: 14px;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+
+  .dock-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .time-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 210px;
+    max-width: 340px;
+  }
+
+  .hint-pill {
+    position: fixed;
+    left: 14px;
+    top: 72px;
+    z-index: 15;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: opacity 400ms var(--ease);
+  }
+  .hint-pill.faded { opacity: 0; }
+
+  @media (max-width: 960px) {
+    .top-center { display: none; }
+    .drawer { width: calc(100vw - 24px); max-width: 320px; }
+    .hint-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport" aria-label="Vòm trời sao 3D tương tác 360 độ tại sân Trường THPT Kinh Môn">
+  <canvas id="skyCanvas" class="stage-canvas"></canvas>
+  <canvas id="domeCanvas" class="stage-canvas"></canvas>
+  <canvas id="hudCanvas" class="stage-canvas"></canvas>
+</div>
+
+<header class="topbar glass">
+  <div class="top-left">
+    <a class="back-btn" href="../index.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      <span>Cổng dự án</span>
+    </a>
+    <div class="brand-block">
+      <span class="brand-title">Vòm trời sao 3D thực tế · Sân Trường THPT Kinh Môn</span>
+      <span class="brand-sub mono">20.9874° N · 106.5505° E · UTC+7 · Nhóm em lớp 10A</span>
+    </div>
+  </div>
+
+  <div class="top-center mono">
+    <span class="tel-chip">Thời điểm: <strong id="telDateTime">29/11/2026 · 20:00</strong></span>
+    <span class="tel-chip">Hướng nhìn: <strong id="telView">Bắc (20°) · Cao 22°</strong></span>
+    <span class="tel-chip">FOV: <strong id="telFov">78°</strong></span>
+  </div>
+
+  <div class="top-right">
+    <button type="button" class="pill-btn" id="btnNight" title="Bật chế độ đêm đỏ bảo vệ mắt">
+      <span>Đêm đỏ</span>
+    </button>
+    <button type="button" class="pill-btn active" id="btnDrawer" title="Ẩn hoặc hiện bảng điều khiển">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+        <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+      </svg>
+      <span>Bảng điều khiển</span>
+    </button>
+  </div>
+</header>
+
+<div class="hint-pill glass" id="hintPill">
+  Kéo chuột / vuốt màn hình để xoay 360° quanh sân trường · Cuộn để phóng to · Bấm vào ngôi sao để tra thông số
+</div>
+
+<aside class="drawer glass" id="drawer" aria-label="Bảng điều khiển vòm trời 3D">
+  <div class="drawer-sec">
+    <div class="sec-label">Ngày và 4 mùa chuẩn (20:00 tối)</div>
+    <input type="date" id="dateInput" value="2026-11-29">
+    <div class="grid-4">
+      <button type="button" class="mini-btn season-btn" data-md="03-21">Xuân</button>
+      <button type="button" class="mini-btn season-btn" data-md="06-21">Hạ</button>
+      <button type="button" class="mini-btn season-btn" data-md="09-23">Thu</button>
+      <button type="button" class="mini-btn season-btn" data-md="12-21">Đông</button>
+    </div>
+    <div class="grid-2">
+      <button type="button" class="mini-btn" id="btnNow">Giờ hiện tại</button>
+      <button type="button" class="mini-btn" id="btnDefault20">20:00 chuẩn</button>
+    </div>
+  </div>
+
+  <div class="drawer-sec">
+    <div class="sec-label">Nền 360° thực tế sân trường</div>
+    <div class="field-row">
+      <span>Xoay la bàn nền trường</span>
+      <strong class="mono" id="rotVal">-48°</strong>
+    </div>
+    <input type="range" id="rotSlider" min="-180" max="180" step="1" value="-48">
+    <div class="field-row">
+      <span>Độ sáng tòa nhà</span>
+      <strong class="mono" id="brightVal">85%</strong>
+    </div>
+    <input type="range" id="brightSlider" min="25" max="135" step="5" value="85">
+  </div>
+
+  <div class="drawer-sec">
+    <div class="sec-label">Tìm nhanh sao và chòm sao</div>
+    <input type="text" id="searchInput" placeholder="Gõ: Bắc Cực, Lạp Hộ, Thiên Hậu...">
+    <div class="search-list" id="searchList"></div>
+  </div>
+
+  <div class="drawer-sec">
+    <div class="sec-label">Thông tin thiên thể đang chọn</div>
+    <div class="info-card" id="infoCard">
+      <div class="info-name">Sao Bắc Cực (Polaris)</div>
+      <div class="info-meta mono" id="infoCoords">Alt ≈ 21.0° · Az ≈ 0.0° · Cấp sao 1.98</div>
+      <div class="info-desc" id="infoDesc">Nằm gần Thiên cực Bắc, độ cao góc gần đúng bằng vĩ độ Trường THPT Kinh Môn (20.99° Bắc). Nhấp vào bất kỳ sao sáng nào trên vòm trời để xem tọa độ thực tế.</div>
+    </div>
+  </div>
+</aside>
+
+<footer class="dock glass">
+  <div class="dock-group" aria-label="Chuyển nhanh hướng quan sát">
+    <button type="button" class="pill-btn active" data-look="0,21">Bắc · Polaris 21°</button>
+    <button type="button" class="pill-btn" data-look="90,26">Đông</button>
+    <button type="button" class="pill-btn" data-look="180,26">Nam</button>
+    <button type="button" class="pill-btn" data-look="270,26">Tây</button>
+    <button type="button" class="pill-btn" data-look="0,84">Thiên đỉnh</button>
+  </div>
+
+  <div class="time-wrap">
+    <button type="button" class="pill-btn" id="btnPlay">Tua nhật động</button>
+    <input type="range" id="timeSlider" min="0" max="1439" step="1" value="1200" aria-label="Điều chỉnh giờ quan sát trong ngày">
+    <span class="mono" id="timeReadout" style="font-size:12.5px;color:var(--accent);min-width:44px;text-align:right;">20:00</span>
+    <select id="speedSelect" style="width:82px;height:30px;" aria-label="Tốc độ tua nhật động">
+      <option value="1">Thực</option>
+      <option value="300">5p/s</option>
+      <option value="1800" selected>30p/s</option>
+      <option value="3600">1h/s</option>
+    </select>
+  </div>
+
+  <div class="dock-group" aria-label="Lớp hiển thị thiên văn">
+    <button type="button" class="pill-btn active" id="togLines">Chòm sao</button>
+    <button type="button" class="pill-btn active" id="togLabels">Tên Việt</button>
+    <button type="button" class="pill-btn" id="togEcliptic">Hoàng đạo</button>
+    <button type="button" class="pill-btn" id="togGrid">Lưới xích đạo</button>
+    <button type="button" class="pill-btn active" id="togPointer">Chỉ Polaris</button>
+    <button type="button" class="pill-btn active" id="togGround">Nền 360° trường</button>
+  </div>
+</footer>
+
+<script src="star_catalog_j2000.js"></script>
+<script src="landscape_360_data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Exact location: Truong THPT Kinh Mon, phuong Kinh Mon, Hai Phong
+  const OBS = { lat: 20.9874, lon: 106.5505, tz: 7 };
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const LAT_RAD = OBS.lat * DEG;
+  const SIN_LAT = Math.sin(LAT_RAD);
+  const COS_LAT = Math.cos(LAT_RAD);
+
+  const STARS = window.STARS || {};
+  const CONSTELLATIONS = window.CONSTELLATIONS || [];
+
+  // Map star id -> constellation object
+  const starToConst = {};
+  CONSTELLATIONS.forEach(c => {
+    c.lines.forEach(([a, b]) => {
+      if (!starToConst[a]) starToConst[a] = c;
+      if (!starToConst[b]) starToConst[b] = c;
+    });
+    if (c.labelStar && !starToConst[c.labelStar]) starToConst[c.labelStar] = c;
+  });
+
+  // Deterministic faint background field stars + Milky Way stars (J2000 equatorial)
+  const bgStars = [];
+  (function buildFieldStars() {
+    let s = 20261129;
+    function rand() {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    }
+    // Uniform celestial sphere faint stars (mag 4.5 - 6.2)
+    for (let i = 0; i < 950; i++) {
+      const ra = rand() * 24;
+      const dec = Math.asin(2 * rand() - 1) * RAD;
+      const alpha = 0.16 + rand() * 0.42;
+      const r = 0.55 + rand() * 0.85;
+      bgStars.push([ra, dec, r, alpha, rand() < 0.25 ? '#ffe7c2' : '#d6e4ff']);
+    }
+    // Subtle Milky Way galactic plane band (inclination ~62.87 deg, ascending node RA ~18.85h)
+    const galInc = 62.87 * DEG;
+    const galNode = 18.85 * 15 * DEG;
+    for (let i = 0; i < 650; i++) {
+      const l = rand() * Math.PI * 2;
+      const b = (rand() + rand() + rand() - 1.5) * 14 * DEG;
+      const sinD = Math.sin(b) * Math.cos(galInc) + Math.cos(b) * Math.sin(galInc) * Math.sin(l);
+      const dec = Math.asin(Math.max(-1, Math.min(1, sinD))) * RAD;
+      const y = Math.cos(b) * Math.cos(galInc) * Math.sin(l) - Math.sin(b) * Math.sin(galInc);
+      const x = Math.cos(b) * Math.cos(l);
+      let raDeg = (Math.atan2(y, x) + galNode) * RAD;
+      raDeg = ((raDeg % 360) + 360) % 360;
+      bgStars.push([raDeg / 15, dec, 0.45 + rand() * 0.7, 0.10 + rand() * 0.22, '#bfd6ff']);
+    }
+  })();
+
+  // State
+  const state = {
+    year: 2026, month: 11, day: 29,
+    minutes: 20 * 60, // 20:00 default
+    playing: false,
+    speed: 1800, // sim seconds per real second
+    camAz: 20,   // Frames both Polaris (North, left-center) & Nha Bo Mon (center)
+    camAlt: 22,  // Clear horizon + full northern sky
+    targetAz: null,
+    targetAlt: null,
+    fov: 78,
+    rotZDeg: -48, // Aligns open low wing under Polaris with clean sky margin beside Truong THPT Kinh Mon
+    groundBright: 0.85,
+    showLines: true,
+    showLabels: true,
+    showEcliptic: false,
+    showGrid: false,
+    showPointer: true,
+    showGround: true,
+    selectedStarId: 'polaris',
+    selectedConstId: 'UMi'
+  };
+
+  // DOM
+  const viewport = document.getElementById('viewport');
+  const skyCanvas = document.getElementById('skyCanvas');
+  const domeCanvas = document.getElementById('domeCanvas');
+  const hudCanvas = document.getElementById('hudCanvas');
+  const skyCtx = skyCanvas.getContext('2d');
+  const hudCtx = hudCanvas.getContext('2d');
+
+  const telDateTime = document.getElementById('telDateTime');
+  const telView = document.getElementById('telView');
+  const telFov = document.getElementById('telFov');
+  const dateInput = document.getElementById('dateInput');
+  const timeSlider = document.getElementById('timeSlider');
+  const timeReadout = document.getElementById('timeReadout');
+  const speedSelect = document.getElementById('speedSelect');
+  const btnPlay = document.getElementById('btnPlay');
+  const rotSlider = document.getElementById('rotSlider');
+  const rotVal = document.getElementById('rotVal');
+  const brightSlider = document.getElementById('brightSlider');
+  const brightVal = document.getElementById('brightVal');
+  const drawer = document.getElementById('drawer');
+  const btnDrawer = document.getElementById('btnDrawer');
+  const btnNight = document.getElementById('btnNight');
+  const hintPill = document.getElementById('hintPill');
+  const searchInput = document.getElementById('searchInput');
+  const searchList = document.getElementById('searchList');
+  const infoCard = document.getElementById('infoCard');
+
+  let W = 0, H = 0, DPR = 1;
+
+  // ============================================================
+  // WEBGL 360° EQUIRECTANGULAR SCHOOL COURTYARD DOME
+  // ============================================================
+  const gl = domeCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: true });
+  let glProg = null, glLoc = {}, domeTexReady = false;
+  let horizonProfile = null; // 720-bin roofline altitude (deg) along raw texture u in [0, 1)
+
+  function buildHorizonProfile(img) {
+    try {
+      const pw = 720, ph = 360;
+      const off = document.createElement('canvas');
+      off.width = pw; off.height = ph;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.drawImage(img, 0, 0, pw, ph);
+      const data = octx.getImageData(0, 0, pw, ph).data;
+      const prof = new Float32Array(pw);
+      for (let x = 0; x < pw; x++) {
+        let topY = ph;
+        for (let y = 0; y < ph; y++) {
+          if (data[(y * pw + x) * 4 + 3] > 110) { topY = y; break; }
+        }
+        prof[x] = (0.5 - topY / ph) * 180;
+      }
+      horizonProfile = prof;
+    } catch (_) {
+      horizonProfile = null;
+    }
+  }
+
+  function getRoofAltDeg(azRad) {
+    if (!state.showGround || !horizonProfile) return 0;
+    const az = azRad + state.rotZDeg * DEG;
+    let u = (az / (2 * Math.PI) + 0.5) % 1;
+    if (u < 0) u += 1;
+    const idx = Math.floor(u * horizonProfile.length) % horizonProfile.length;
+    return horizonProfile[idx];
+  }
+
+  function initWebGL() {
+    if (!gl) return;
+    const vsSrc = `
+      attribute vec2 aPos;
+      varying vec2 vNdc;
+      void main() {
+        vNdc = aPos;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+    const fsSrc = `
+      precision highp float;
+      varying vec2 vNdc;
+      uniform sampler2D uTex;
+      uniform vec3 uForward;
+      uniform vec3 uRight;
+      uniform vec3 uUp;
+      uniform float uAspect;
+      uniform float uTanHalfFov;
+      uniform float uRotZ;
+      uniform float uBright;
+      const float PI = 3.14159265359;
+      void main() {
+        vec3 dir = normalize(uForward + uRight * (vNdc.x * uAspect * uTanHalfFov) + uUp * (vNdc.y * uTanHalfFov));
+        float az = atan(dir.x, dir.z); // 0 = North, +PI/2 = East
+        float alt = asin(clamp(dir.y, -1.0, 1.0));
+        float u = fract((az + uRotZ) / (2.0 * PI) + 0.5);
+        float v = 0.5 - alt / PI;
+        vec4 c = texture2D(uTex, vec2(u, v));
+        if (c.a < 0.01) discard;
+        gl_FragColor = vec4(c.rgb * uBright, c.a);
+      }
+    `;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+    glProg = gl.createProgram();
+    gl.attachShader(glProg, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(glProg);
+    gl.useProgram(glProg);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(glProg, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    glLoc = {
+      uTex: gl.getUniformLocation(glProg, 'uTex'),
+      uForward: gl.getUniformLocation(glProg, 'uForward'),
+      uRight: gl.getUniformLocation(glProg, 'uRight'),
+      uUp: gl.getUniformLocation(glProg, 'uUp'),
+      uAspect: gl.getUniformLocation(glProg, 'uAspect'),
+      uTanHalfFov: gl.getUniformLocation(glProg, 'uTanHalfFov'),
+      uRotZ: gl.getUniformLocation(glProg, 'uRotZ'),
+      uBright: gl.getUniformLocation(glProg, 'uBright')
+    };
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    const img = new Image();
+    img.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      domeTexReady = true;
+      buildHorizonProfile(img);
+    };
+    if (window.KINH_MON_360_DATA_URL) {
+      img.src = window.KINH_MON_360_DATA_URL;
+    } else {
+      img.crossOrigin = 'anonymous';
+      img.src = 'stellarium/landscape_thpt_kinh_mon/thpt_kinh_mon.png';
+    }
+  }
+
+  // ============================================================
+  // ASTRONOMICAL MATH (J2000 -> HORIZONTAL AZ/ALT AT 20.9874°N)
+  // ============================================================
+  function getJulianDate(y, m, d, localHour) {
+    const utc = localHour - OBS.tz;
+    let Y = y, M = m, D = d + utc / 24.0;
+    if (M <= 2) { Y -= 1; M += 12; }
+    const A = Math.floor(Y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + B - 1524.5;
+  }
+
+  function getLSTRad(jd) {
+    const T = jd - 2451545.0;
+    let gmst = 280.46061837 + 360.98564736629 * T;
+    let lst = (gmst + OBS.lon) % 360;
+    if (lst < 0) lst += 360;
+    return lst * DEG;
+  }
+
+  function eqToHoriz(raHours, decDeg, lstRad) {
+    const raRad = raHours * 15 * DEG;
+    const decRad = decDeg * DEG;
+    const ha = lstRad - raRad;
+    const sinDec = Math.sin(decRad), cosDec = Math.cos(decRad);
+    const sinAlt = sinDec * SIN_LAT + cosDec * COS_LAT * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const cosAlt = Math.cos(alt);
+    if (cosAlt < 1e-6) return { az: 0, alt, x: 0, y: sinAlt > 0 ? 1 : -1, z: 0 };
+    const sinAz = -cosDec * Math.sin(ha) / cosAlt;
+    const cosAz = (sinDec - sinAlt * SIN_LAT) / (cosAlt * COS_LAT);
+    const az = Math.atan2(sinAz, cosAz);
+    return {
+      az,
+      alt,
+      x: cosAlt * Math.sin(az),
+      y: sinAlt,
+      z: cosAlt * Math.cos(az)
+    };
+  }
+
+  function azAltToVec(azRad, altRad) {
+    const ca = Math.cos(altRad);
+    return [ca * Math.sin(azRad), Math.sin(altRad), ca * Math.cos(azRad)];
+  }
+
+  function getCameraBasis() {
+    const az = state.camAz * DEG;
+    const alt = state.camAlt * DEG;
+    const ca = Math.cos(alt), sa = Math.sin(alt);
+    const sAz = Math.sin(az), cAz = Math.cos(az);
+    const F = [ca * sAz, sa, ca * cAz];
+    const R = [cAz, 0, -sAz];
+    const U = [-sa * sAz, ca, -sa * cAz];
+    const tanHalf = Math.tan((state.fov * DEG) * 0.5);
+    const focal = (H * 0.5) / tanHalf;
+    return { F, R, U, tanHalf, focal };
+  }
+
+  function projectVec(vx, vy, vz, cam) {
+    const cz = vx * cam.F[0] + vy * cam.F[1] + vz * cam.F[2];
+    if (cz <= 0.04) return null;
+    const cx = vx * cam.R[0] + vy * cam.R[1] + vz * cam.R[2];
+    const cy = vx * cam.U[0] + vy * cam.U[1] + vz * cam.U[2];
+    const sx = W * 0.5 + (cx / cz) * cam.focal;
+    const sy = H * 0.5 - (cy / cz) * cam.focal;
+    return { sx, sy, cz };
+  }
+
+  function compassLabel(deg) {
+    const d = ((deg % 360) + 360) % 360;
+    const dirs = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
+    return dirs[Math.round(d / 45) % 8];
+  }
+
+  // Track projected bright stars for hit-testing
+  let hitStars = [];
+
+  function drawSkyAndHud(now) {
+    const cam = getCameraBasis();
+    const jd = getJulianDate(state.year, state.month, state.day, state.minutes / 60);
+    const lstRad = getLSTRad(jd);
+
+    // 1. Deep night sky atmospheric gradient (based on pitch)
+    const skyGrad = skyCtx.createLinearGradient(0, 0, 0, H);
+    skyGrad.addColorStop(0, '#040813');
+    skyGrad.addColorStop(0.55, '#091226');
+    skyGrad.addColorStop(0.85, '#111e39');
+    skyGrad.addColorStop(1, '#080c15');
+    skyCtx.fillStyle = skyGrad;
+    skyCtx.fillRect(0, 0, W, H);
+
+    // 2. Equatorial Grid (optional)
+    if (state.showGrid) {
+      skyCtx.lineWidth = 0.8;
+      skyCtx.strokeStyle = 'rgba(110, 195, 255, 0.16)';
+      // Declination parallels
+      for (let dec = -60; dec <= 75; dec += 15) {
+        skyCtx.beginPath();
+        let pen = false;
+        for (let ra = 0; ra <= 24; ra += 0.25) {
+          const v = eqToHoriz(ra, dec, lstRad);
+          const p = v.alt > -0.15 ? projectVec(v.x, v.y, v.z, cam) : null;
+          if (p && p.sx > -200 && p.sx < W + 200 && p.sy > -200 && p.sy < H + 200) {
+            if (!pen) { skyCtx.moveTo(p.sx, p.sy); pen = true; }
+            else skyCtx.lineTo(p.sx, p.sy);
+          } else { pen = false; }
+        }
+        skyCtx.stroke();
+      }
+      // RA hour circles
+      for (let ra = 0; ra < 24; ra += 2) {
+        skyCtx.beginPath();
+        let pen = false;
+        for (let dec = -65; dec <= 88; dec += 3) {
+          const v = eqToHoriz(ra, dec, lstRad);
+          const p = v.alt > -0.15 ? projectVec(v.x, v.y, v.z, cam) : null;
+          if (p && p.sx > -200 && p.sx < W + 200 && p.sy > -200 && p.sy < H + 200) {
+            if (!pen) { skyCtx.moveTo(p.sx, p.sy); pen = true; }
+            else skyCtx.lineTo(p.sx, p.sy);
+          } else { pen = false; }
+        }
+        skyCtx.stroke();
+      }
+    }
+
+    // 3. Ecliptic line (Đường Hoàng Đạo, obliquity 23.439 deg)
+    if (state.showEcliptic) {
+      const eps = 23.439 * DEG;
+      skyCtx.save();
+      skyCtx.strokeStyle = 'rgba(217, 180, 90, 0.55)';
+      skyCtx.lineWidth = 1.4;
+      skyCtx.setLineDash([7, 5]);
+      skyCtx.beginPath();
+      let pen = false;
+      for (let lon = 0; lon <= 360; lon += 3) {
+        const lr = lon * DEG;
+        const sinD = Math.sin(eps) * Math.sin(lr);
+        const dec = Math.asin(sinD) * RAD;
+        let ra = Math.atan2(Math.cos(eps) * Math.sin(lr), Math.cos(lr)) * RAD;
+        if (ra < 0) ra += 360;
+        const v = eqToHoriz(ra / 15, dec, lstRad);
+        const p = v.alt > -0.12 ? projectVec(v.x, v.y, v.z, cam) : null;
+        if (p && p.sx > -120 && p.sx < W + 120 && p.sy > -120 && p.sy < H + 120) {
+          if (!pen) { skyCtx.moveTo(p.sx, p.sy); pen = true; }
+          else skyCtx.lineTo(p.sx, p.sy);
+        } else { pen = false; }
+      }
+      skyCtx.stroke();
+      skyCtx.restore();
+    }
+
+    // 4. Faint background + Milky Way stars
+    for (let i = 0; i < bgStars.length; i++) {
+      const st = bgStars[i];
+      const v = eqToHoriz(st[0], st[1], lstRad);
+      if (v.alt < -0.04) continue;
+      const p = projectVec(v.x, v.y, v.z, cam);
+      if (!p || p.sx < -4 || p.sx > W + 4 || p.sy < -4 || p.sy > H + 4) continue;
+      skyCtx.globalAlpha = st[3];
+      skyCtx.fillStyle = st[4];
+      skyCtx.beginPath();
+      skyCtx.arc(p.sx, p.sy, st[2], 0, Math.PI * 2);
+      skyCtx.fill();
+    }
+    skyCtx.globalAlpha = 1;
+
+    // 5. Project all J2000 catalog stars
+    const projStars = {};
+    hitStars = [];
+    for (const id in STARS) {
+      const s = STARS[id];
+      const v = eqToHoriz(s[0], s[1], lstRad);
+      const p = v.alt > -0.15 ? projectVec(v.x, v.y, v.z, cam) : null;
+      projStars[id] = { v, p, s };
+      if (p && v.alt > 0 && p.sx >= 0 && p.sx <= W && p.sy >= 0 && p.sy <= H) {
+        const altDeg = v.alt * RAD;
+        if (!state.showGround || altDeg >= getRoofAltDeg(v.az) - 1.0) {
+          hitStars.push({ id, sx: p.sx, sy: p.sy, s, v });
+        }
+      }
+    }
+
+    // 6. Constellation stick lines
+    if (state.showLines) {
+      CONSTELLATIONS.forEach(c => {
+        const isSel = c.id === state.selectedConstId;
+        skyCtx.strokeStyle = isSel
+          ? 'rgba(217, 180, 90, 0.82)'
+          : (c.zodiac ? 'rgba(217, 180, 90, 0.34)' : 'rgba(130, 185, 255, 0.36)');
+        skyCtx.lineWidth = isSel ? 1.7 : 1.05;
+        skyCtx.beginPath();
+        c.lines.forEach(([a, b]) => {
+          const pa = projStars[a], pb = projStars[b];
+          if (!pa || !pb || !pa.p || !pb.p) return;
+          if (pa.v.alt < -0.12 && pb.v.alt < -0.12) return;
+          if (Math.hypot(pa.p.sx - pb.p.sx, pa.p.sy - pb.p.sy) > W * 1.4) return;
+          skyCtx.moveTo(pa.p.sx, pa.p.sy);
+          skyCtx.lineTo(pb.p.sx, pb.p.sy);
+        });
+        skyCtx.stroke();
+      });
+    }
+
+    // 7. Polaris pointer line (Merak -> Dubhe -> Polaris x5)
+    if (state.showPointer && projStars.merak && projStars.dubhe && projStars.polaris) {
+      const pm = projStars.merak.p, pd = projStars.dubhe.p, pp = projStars.polaris.p;
+      if (pm && pd && pp && projStars.polaris.v.alt > 0) {
+        skyCtx.save();
+        skyCtx.strokeStyle = 'rgba(217, 180, 90, 0.72)';
+        skyCtx.lineWidth = 1.4;
+        skyCtx.setLineDash([5, 5]);
+        skyCtx.beginPath();
+        skyCtx.moveTo(pm.sx, pm.sy);
+        skyCtx.lineTo(pd.sx, pd.sy);
+        skyCtx.lineTo(pp.sx, pp.sy);
+        skyCtx.stroke();
+        skyCtx.restore();
+      }
+    }
+
+    // 8. Draw bright catalog stars with realistic magnitude radius & soft glow
+    const twinkle = now * 0.002;
+    for (const id in projStars) {
+      const item = projStars[id];
+      if (!item.p || item.v.alt < -0.06) continue;
+      const { sx, sy } = item.p;
+      if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+      const mag = item.s[2];
+      const baseR = Math.max(1.2, Math.min(5.2, (4.8 - mag) * 0.92));
+      const pulse = id === 'polaris' ? (1 + 0.08 * Math.sin(twinkle * 1.6)) : 1;
+      const r = baseR * pulse;
+
+      // Soft atmospheric halo for bright stars
+      if (mag < 2.3) {
+        const g = skyCtx.createRadialGradient(sx, sy, 0, sx, sy, r * 3.4);
+        g.addColorStop(0, item.s[3]);
+        g.addColorStop(0.35, 'rgba(235, 242, 255, 0.25)');
+        g.addColorStop(1, 'rgba(235, 242, 255, 0)');
+        skyCtx.fillStyle = g;
+        skyCtx.beginPath();
+        skyCtx.arc(sx, sy, r * 3.4, 0, Math.PI * 2);
+        skyCtx.fill();
+      }
+
+      skyCtx.fillStyle = item.s[3];
+      skyCtx.beginPath();
+      skyCtx.arc(sx, sy, r, 0, Math.PI * 2);
+      skyCtx.fill();
+    }
+
+    // 9. Render WebGL 360° transparent-sky school courtyard ON TOP of stars!
+    if (gl && glProg) {
+      gl.viewport(0, 0, domeCanvas.width, domeCanvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (state.showGround && domeTexReady) {
+        gl.useProgram(glProg);
+        gl.uniform3fv(glLoc.uForward, cam.F);
+        gl.uniform3fv(glLoc.uRight, cam.R);
+        gl.uniform3fv(glLoc.uUp, cam.U);
+        gl.uniform1f(glLoc.uAspect, W / Math.max(1, H));
+        gl.uniform1f(glLoc.uTanHalfFov, cam.tanHalf);
+        gl.uniform1f(glLoc.uRotZ, state.rotZDeg * DEG);
+        gl.uniform1f(glLoc.uBright, state.groundBright);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+
+    // 10. Top HUD Canvas: Cardinal markers, constellation labels, Polaris reticle & selection ring
+    hudCtx.clearRect(0, 0, W, H);
+
+    // Horizon dashed circle when ground is hidden
+    if (!state.showGround) {
+      hudCtx.save();
+      hudCtx.strokeStyle = 'rgba(217, 180, 90, 0.42)';
+      hudCtx.lineWidth = 1;
+      hudCtx.setLineDash([6, 6]);
+      hudCtx.beginPath();
+      let pen = false;
+      for (let a = 0; a <= 360; a += 4) {
+        const vec = azAltToVec(a * DEG, 0);
+        const p = projectVec(vec[0], vec[1], vec[2], cam);
+        if (p && p.sx > -100 && p.sx < W + 100 && p.sy > -100 && p.sy < H + 100) {
+          if (!pen) { hudCtx.moveTo(p.sx, p.sy); pen = true; }
+          else hudCtx.lineTo(p.sx, p.sy);
+        } else pen = false;
+      }
+      hudCtx.stroke();
+      hudCtx.restore();
+    }
+
+    // Cardinal direction markers (B, ĐB, Đ, ĐN, N, TN, T, TB)
+    const cardinals = [
+      [0, 'BẮC', true], [45, 'ĐB', false], [90, 'ĐÔNG', true], [135, 'ĐN', false],
+      [180, 'NAM', true], [225, 'TN', false], [270, 'TÂY', true], [315, 'TB', false]
+    ];
+    hudCtx.textAlign = 'center';
+    hudCtx.textBaseline = 'middle';
+    cardinals.forEach(([deg, label, major]) => {
+      const vec = azAltToVec(deg * DEG, 1.5 * DEG);
+      const p = projectVec(vec[0], vec[1], vec[2], cam);
+      if (!p || p.sx < 24 || p.sx > W - 24 || p.sy < 68 || p.sy > H - 72) return;
+      hudCtx.font = major ? '600 12px "IBM Plex Mono", monospace' : '500 10.5px "IBM Plex Mono", monospace';
+      const tw = hudCtx.measureText(label).width + 14;
+      hudCtx.fillStyle = major ? 'rgba(11, 14, 22, 0.82)' : 'rgba(11, 14, 22, 0.58)';
+      hudCtx.strokeStyle = deg === 0 ? 'rgba(217, 180, 90, 0.85)' : 'rgba(238, 240, 245, 0.22)';
+      hudCtx.lineWidth = 1;
+      hudCtx.beginPath();
+      hudCtx.roundRect(p.sx - tw / 2, p.sy - 11, tw, 22, 6);
+      hudCtx.fill();
+      hudCtx.stroke();
+      hudCtx.fillStyle = deg === 0 ? '#d9b45a' : (major ? '#eef0f5' : '#a8b0c2');
+      hudCtx.fillText(label, p.sx, p.sy + 0.5);
+    });
+
+    // Constellation & key star Vietnamese labels (occluded cleanly behind real school roofline)
+    if (state.showLabels) {
+      hudCtx.textAlign = 'center';
+      hudCtx.font = '500 11.5px "IBM Plex Sans", sans-serif';
+      CONSTELLATIONS.forEach(c => {
+        const item = projStars[c.labelStar];
+        if (!item || !item.p) return;
+        const altDeg = item.v.alt * RAD;
+        if (altDeg < Math.max(1.5, getRoofAltDeg(item.v.az) - 0.5)) return;
+        const { sx, sy } = item.p;
+        if (sx < 30 || sx > W - 30 || sy < 72 || sy > H - 80) return;
+        const isSel = c.id === state.selectedConstId;
+        hudCtx.fillStyle = 'rgba(4, 8, 16, 0.72)';
+        hudCtx.fillText(c.vi, sx + 1, sy - 11);
+        hudCtx.fillStyle = isSel ? '#d9b45a' : (c.zodiac ? 'rgba(242, 212, 138, 0.92)' : 'rgba(214, 228, 255, 0.88)');
+        hudCtx.fillText(c.vi, sx, sy - 12);
+      });
+
+      // Key navigation stars (Polaris, Sirius, Betelgeuse, Vega, Altair, Arcturus, Capella, Mintaka)
+      const keyStars = ['polaris', 'sirius', 'betelgeuse', 'rigel', 'vega', 'altair', 'arcturus', 'capella', 'aldebaran', 'antares', 'mintaka'];
+      hudCtx.font = '500 10.5px "IBM Plex Mono", monospace';
+      hudCtx.textAlign = 'left';
+      keyStars.forEach(id => {
+        const item = projStars[id];
+        if (!item || !item.p) return;
+        const altDeg = item.v.alt * RAD;
+        if (altDeg < Math.max(1.5, getRoofAltDeg(item.v.az) - 0.5)) return;
+        const { sx, sy } = item.p;
+        if (sx < 20 || sx > W - 80 || sy < 72 || sy > H - 80) return;
+        const lbl = item.s[4] || item.s[5];
+        hudCtx.fillStyle = 'rgba(4, 8, 16, 0.72)';
+        hudCtx.fillText(lbl, sx + 10, sy + 4);
+        hudCtx.fillStyle = id === 'polaris' ? '#d9b45a' : 'rgba(238, 240, 245, 0.78)';
+        hudCtx.fillText(lbl, sx + 9, sy + 3);
+      });
+    }
+
+    // Selected star reticle (solid brass when visible in sky, dashed translucent ring if behind a building)
+    if (state.selectedStarId && projStars[state.selectedStarId]) {
+      const sel = projStars[state.selectedStarId];
+      if (sel.p && sel.v.alt > -0.05) {
+        const { sx, sy } = sel.p;
+        const altDeg = sel.v.alt * RAD;
+        const occluded = state.showGround && altDeg < getRoofAltDeg(sel.v.az) - 0.5;
+        hudCtx.save();
+        hudCtx.strokeStyle = occluded ? 'rgba(217, 180, 90, 0.55)' : '#d9b45a';
+        hudCtx.lineWidth = 1.3;
+        if (occluded) hudCtx.setLineDash([3, 3]);
+        hudCtx.beginPath();
+        hudCtx.arc(sx, sy, 10, 0, Math.PI * 2);
+        hudCtx.moveTo(sx - 16, sy); hudCtx.lineTo(sx - 12, sy);
+        hudCtx.moveTo(sx + 12, sy); hudCtx.lineTo(sx + 16, sy);
+        hudCtx.moveTo(sx, sy - 16); hudCtx.lineTo(sx, sy - 12);
+        hudCtx.moveTo(sx, sy + 12); hudCtx.lineTo(sx, sy + 16);
+        hudCtx.stroke();
+        hudCtx.restore();
+      }
+      updateInspector(state.selectedStarId, sel.v);
+    }
+
+    // Telemetry header update
+    const hh = String(Math.floor(state.minutes / 60) % 24).padStart(2, '0');
+    const mm = String(Math.floor(state.minutes % 60)).padStart(2, '0');
+    const dd = String(state.day).padStart(2, '0');
+    const mo = String(state.month).padStart(2, '0');
+    telDateTime.textContent = `${dd}/${mo}/${state.year} · ${hh}:${mm}`;
+    timeReadout.textContent = `${hh}:${mm}`;
+    const azNorm = Math.round(((state.camAz % 360) + 360) % 360);
+    telView.textContent = `${compassLabel(azNorm)} (${azNorm}°) · Cao ${Math.round(state.camAlt)}°`;
+    telFov.textContent = `${Math.round(state.fov)}°`;
+  }
+
+  function updateInspector(id, hor) {
+    const s = STARS[id];
+    if (!s) return;
+    const c = starToConst[id];
+    const azDeg = (((hor.az * RAD) % 360) + 360) % 360;
+    const altDeg = hor.alt * RAD;
+    const roofDeg = getRoofAltDeg(hor.az);
+    const title = s[4] ? `${s[4]} (${s[5]})` : s[5];
+    infoCard.querySelector('.info-name').textContent = c ? `${title} · ${c.vi}` : title;
+    let status = '';
+    if (altDeg <= 0) {
+      status = `Dưới chân trời (${altDeg.toFixed(1)}°)`;
+    } else if (state.showGround && horizonProfile && altDeg < roofDeg - 0.5) {
+      status = `Bị tòa nhà che (sao ${altDeg.toFixed(1)}° < mái ~${Math.round(roofDeg)}°)`;
+    } else {
+      status = `Cao ${altDeg.toFixed(1)}° (vượt mái ~${Math.round(Math.max(0, roofDeg))}°)`;
+    }
+    document.getElementById('infoCoords').textContent = `${status} · Az ${azDeg.toFixed(1)}° (${compassLabel(azDeg)}) · Mag ${s[2].toFixed(2)}`;
+    document.getElementById('infoDesc').textContent = c ? c.desc : 'Ngôi sao tham chiếu sáng trên bầu trời vĩ độ 21° Bắc.';
+  }
+
+  // Smooth camera animation + diurnal playback loop
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+
+    if (state.playing) {
+      state.minutes += (state.speed * dt) / 60;
+      if (state.minutes >= 1440) {
+        state.minutes -= 1440;
+        const dObj = new Date(state.year, state.month - 1, state.day + 1);
+        state.year = dObj.getFullYear();
+        state.month = dObj.getMonth() + 1;
+        state.day = dObj.getDate();
+        syncDateInput();
+      }
+      timeSlider.value = Math.floor(state.minutes);
+    }
+
+    // Smooth camera pan to target
+    if (state.targetAz !== null && state.targetAlt !== null) {
+      let dAz = ((state.targetAz - state.camAz + 540) % 360) - 180;
+      const dAlt = state.targetAlt - state.camAlt;
+      state.camAz += dAz * Math.min(1, dt * 7);
+      state.camAlt += dAlt * Math.min(1, dt * 7);
+      if (Math.abs(dAz) < 0.15 && Math.abs(dAlt) < 0.15) {
+        state.camAz = state.targetAz;
+        state.camAlt = state.targetAlt;
+        state.targetAz = null;
+        state.targetAlt = null;
+      }
+    }
+
+    drawSkyAndHud(now);
+    requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    [skyCanvas, domeCanvas, hudCanvas].forEach(c => {
+      c.width = Math.max(1, Math.floor(W * DPR));
+      c.height = Math.max(1, Math.floor(H * DPR));
+    });
+    skyCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    hudCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // ============================================================
+  // POINTER DRAG (MOUSE + TOUCH), ZOOM & CLICK-TO-INSPECT
+  // ============================================================
+  let dragging = false, moved = false, lastX = 0, lastY = 0;
+  let pinchDist = 0;
+
+  viewport.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    moved = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.targetAz = null;
+    state.targetAlt = null;
+    hintPill.classList.add('faded');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    const scale = state.fov / Math.max(320, H);
+    state.camAz = (state.camAz - dx * scale + 360) % 360;
+    state.camAlt = Math.max(-35, Math.min(89.5, state.camAlt + dy * scale));
+  });
+
+  window.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    if (!moved) {
+      // Hit-test nearest bright star
+      let best = null, bestD = 24;
+      for (let i = 0; i < hitStars.length; i++) {
+        const d = Math.hypot(hitStars[i].sx - e.clientX, hitStars[i].sy - e.clientY);
+        if (d < bestD) { bestD = d; best = hitStars[i]; }
+      }
+      if (best) {
+        state.selectedStarId = best.id;
+        state.selectedConstId = starToConst[best.id] ? starToConst[best.id].id : null;
+      }
+    }
+  });
+
+  viewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.fov = Math.max(32, Math.min(108, state.fov + e.deltaY * 0.045));
+  }, { passive: false });
+
+  // Touch pinch zoom
+  viewport.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+  viewport.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinchDist > 0) {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      state.fov = Math.max(32, Math.min(108, state.fov * (pinchDist / Math.max(10, d))));
+      pinchDist = d;
+    }
+  }, { passive: true });
+
+  // ============================================================
+  // CONTROLS WIRING
+  // ============================================================
+  function syncDateInput() {
+    dateInput.value = `${state.year}-${String(state.month).padStart(2, '0')}-${String(state.day).padStart(2, '0')}`;
+  }
+
+  dateInput.addEventListener('change', () => {
+    const parts = dateInput.value.split('-').map(Number);
+    if (parts.length === 3 && !isNaN(parts[0])) {
+      state.year = parts[0]; state.month = parts[1]; state.day = parts[2];
+    }
+  });
+
+  timeSlider.addEventListener('input', () => {
+    state.minutes = Number(timeSlider.value);
+  });
+
+  speedSelect.addEventListener('change', () => {
+    state.speed = Number(speedSelect.value);
+  });
+
+  btnPlay.addEventListener('click', () => {
+    state.playing = !state.playing;
+    btnPlay.classList.toggle('active', state.playing);
+    btnPlay.textContent = state.playing ? 'Tạm dừng' : 'Tua nhật động';
+  });
+
+  document.querySelectorAll('.season-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [m, d] = btn.dataset.md.split('-').map(Number);
+      state.month = m; state.day = d; state.minutes = 20 * 60;
+      timeSlider.value = state.minutes;
+      syncDateInput();
+    });
+  });
+
+  document.getElementById('btnNow').addEventListener('click', () => {
+    const now = new Date();
+    state.year = now.getFullYear();
+    state.month = now.getMonth() + 1;
+    state.day = now.getDate();
+    state.minutes = now.getHours() * 60 + now.getMinutes();
+    timeSlider.value = state.minutes;
+    syncDateInput();
+  });
+
+  document.getElementById('btnDefault20').addEventListener('click', () => {
+    state.year = 2026; state.month = 11; state.day = 29; state.minutes = 20 * 60;
+    timeSlider.value = state.minutes;
+    syncDateInput();
+  });
+
+  rotSlider.addEventListener('input', () => {
+    state.rotZDeg = Number(rotSlider.value);
+    rotVal.textContent = `${state.rotZDeg}°`;
+  });
+
+  brightSlider.addEventListener('input', () => {
+    const v = Number(brightSlider.value);
+    state.groundBright = v / 100;
+    brightVal.textContent = `${v}%`;
+  });
+
+  // Direction quick jumps
+  const lookBtns = document.querySelectorAll('[data-look]');
+  lookBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [az, alt] = btn.dataset.look.split(',').map(Number);
+      state.targetAz = az;
+      state.targetAlt = alt;
+      lookBtns.forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Display toggles
+  function bindToggle(id, prop) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      state[prop] = !state[prop];
+      el.classList.toggle('active', state[prop]);
+    });
+  }
+  bindToggle('togLines', 'showLines');
+  bindToggle('togLabels', 'showLabels');
+  bindToggle('togEcliptic', 'showEcliptic');
+  bindToggle('togGrid', 'showGrid');
+  bindToggle('togPointer', 'showPointer');
+  bindToggle('togGround', 'showGround');
+
+  btnDrawer.addEventListener('click', () => {
+    const hidden = drawer.classList.toggle('is-hidden');
+    btnDrawer.classList.toggle('active', !hidden);
+  });
+
+  btnNight.addEventListener('click', () => {
+    const on = document.body.classList.toggle('night-mode');
+    btnNight.classList.toggle('active', on);
+  });
+
+  // Search stars & constellations and fly camera directly to them
+  function renderSearch(q) {
+    const norm = (q || '').trim().toLowerCase();
+    searchList.innerHTML = '';
+    const items = [];
+    CONSTELLATIONS.forEach(c => {
+      if (!norm || c.vi.toLowerCase().includes(norm) || c.en.toLowerCase().includes(norm)) {
+        items.push({ label: c.vi, sub: c.en, starId: c.labelStar, constId: c.id });
+      }
+    });
+    ['polaris', 'sirius', 'betelgeuse', 'rigel', 'vega', 'altair', 'arcturus', 'capella', 'mintaka', 'antares'].forEach(id => {
+      const s = STARS[id];
+      if (!s) return;
+      const name = s[4] || s[5];
+      if (!norm || name.toLowerCase().includes(norm) || s[5].toLowerCase().includes(norm)) {
+        items.push({ label: name, sub: `Mag ${s[2]}`, starId: id, constId: starToConst[id] ? starToConst[id].id : null });
+      }
+    });
+
+    items.slice(0, 12).forEach(it => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-opt';
+      btn.innerHTML = `<span>${it.label}</span><small>${it.sub}</small>`;
+      btn.addEventListener('click', () => {
+        const s = STARS[it.starId];
+        if (!s) return;
+        const jd = getJulianDate(state.year, state.month, state.day, state.minutes / 60);
+        const hor = eqToHoriz(s[0], s[1], getLSTRad(jd));
+        state.selectedStarId = it.starId;
+        state.selectedConstId = it.constId;
+        state.targetAz = (((hor.az * RAD) % 360) + 360) % 360;
+        state.targetAlt = Math.max(-15, Math.min(88, hor.alt * RAD));
+      });
+      searchList.appendChild(btn);
+    });
+  }
+
+  searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+  renderSearch('');
+
+  // Auto-collapse drawer on small phones
+  if (window.innerWidth < 760) {
+    drawer.classList.add('is-hidden');
+    btnDrawer.classList.remove('active');
+  }
+
+  setTimeout(() => hintPill.classList.add('faded'), 7000);
+
+  window.addEventListener('resize', resize);
+  resize();
+  initWebGL();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
