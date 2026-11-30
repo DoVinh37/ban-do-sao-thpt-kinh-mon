@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng dẫn chế tạo bản đồ sao quay bằng giấy 21° Bắc — Trường THPT Kinh Môn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --sheet: #fdfbf7;
+    --raised: #efe9df;
+    --hairline: rgba(31, 27, 22, 0.09);
+    --hairline-strong: rgba(31, 27, 22, 0.18);
+    --text-primary: #1f1b16;
+    --text-secondary: #5e554a;
+    --text-muted: #7b7266;
+    --accent: #1e3a8a;
+    --warn: #b45309;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 64px;
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar {
+    border-bottom: 1px solid var(--hairline);
+    background-color: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 980px;
+    height: 56px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .back-link:hover { color: var(--text-primary); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--sheet);
+    color: var(--text-primary);
+    transition: background-color 140ms var(--ease);
+  }
+  .btn:hover { background-color: var(--raised); }
+  .btn-dark {
+    border: none;
+    background-color: var(--text-primary);
+    color: #fdfbf7;
+  }
+  .btn-dark:hover { background-color: #342e26; }
+
+  .sheet {
+    max-width: 980px;
+    margin: 32px auto 0;
+    background-color: var(--sheet);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 40px 44px;
+    box-shadow: 0 8px 24px rgba(31, 27, 22, 0.05);
+  }
+
+  .doc-header {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--hairline-strong);
+    margin-bottom: 28px;
+  }
+  .doc-kicker { font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 10px; }
+  .doc-sub { font-size: 14px; color: var(--text-secondary); }
+
+  section {
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .sec-num { font-size: 13px; font-weight: 500; color: var(--accent); min-width: 24px; }
+  h2 { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  p { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 12px; }
+  strong { font-weight: 600; color: var(--text-primary); }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background-color: var(--raised);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+
+  .poster-frame {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .poster-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .poster-bar {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 1px solid var(--hairline);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .mat-item {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .mat-item strong { display: block; margin-bottom: 3px; font-size: 14px; }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .step-card {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    page-break-inside: avoid;
+  }
+  .step-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+  }
+  .step-body { padding: 14px 16px; }
+  .step-tag { font-size: 12px; color: var(--accent); margin-bottom: 4px; display: block; }
+  .step-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+  .step-body p { font-size: 13.5px; margin-bottom: 0; line-height: 1.5; }
+
+  .diagram-box {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 14px;
+  }
+
+  .note-block {
+    background-color: var(--raised);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin-top: 16px;
+  }
+  .note-block.safety { border-left-color: var(--warn); }
+  .note-block p { margin-bottom: 0; color: var(--text-primary); font-size: 14px; }
+
+  .usage-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .usage-card {
+    background-color: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .usage-num { font-size: 12px; color: var(--accent); margin-bottom: 4px; display: block; }
+  .usage-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .usage-card p { font-size: 13px; margin-bottom: 0; line-height: 1.5; }
+
+  .doc-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 780px) {
+    .sheet { margin: 16px; padding: 24px 20px; }
+    .mat-grid, .step-grid, .usage-list { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .topbar { display: none !important; }
+    .sheet { margin: 0; padding: 0; max-width: 100%; border: none; box-shadow: none; background: #ffffff; }
+    section { page-break-inside: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="../index.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      <span>Cổng dự án</span>
+    </a>
+    <div class="topbar-right">
+      <a class="btn" href="BanDoSaoQuay_THPT_KinhMon_A4.pdf" target="_blank">Mở file in A4 (PDF)</a>
+      <button type="button" class="btn btn-dark" onclick="window.print()">In / Lưu PDF</button>
+    </div>
+  </div>
+</header>
+
+<article class="sheet">
+  <header class="doc-header">
+    <div class="doc-kicker">Chuyên đề học tập Vật lí 10 · Lớp 10A1 · Trường THPT Kinh Môn</div>
+    <h1>Hướng dẫn chế tạo và sử dụng bản đồ sao quay bằng giấy (21° Bắc)</h1>
+    <p class="doc-sub">Quy trình thực hành gia công thủ công của nhóm 10A1: in tỷ lệ 1:1, bồi bìa cứng, kẹp bìa đề-can trong suốt ở giữa và cố định trục tâm Sao Bắc Cực bằng đinh nhỏ bọc keo nến an toàn.</p>
+  </header>
+
+  <!-- 01: Full Poster Infographic -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <h2>Ảnh tổng hợp quy trình chế tạo 4 bước</h2>
+    </div>
+    <p>Sơ đồ trực quan tóm tắt đầy đủ vật liệu, 4 bước lắp ráp thực tế và cấu tạo 4 lớp của bản đồ sao quay giấy do nhóm 10A1 thực hiện:</p>
+    <div class="poster-frame">
+      <img src="Huong_Dan_Che_Tao_Ban_Do_Sao_Giay_10A1.png" alt="Ảnh hướng dẫn 4 bước chế tạo bản đồ sao quay bằng giấy của lớp 10A1 Trường THPT Kinh Môn">
+      <div class="poster-bar">
+        <span>Ảnh độ phân giải cao dùng để in tờ rơi hướng dẫn hoặc chèn vào báo cáo tổng kết.</span>
+        <a class="btn" href="Huong_Dan_Che_Tao_Ban_Do_Sao_Giay_10A1.png" download>Tải ảnh hướng dẫn (PNG)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02: Materials -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <h2>Chuẩn bị bản in và dụng cụ thủ công</h2>
+    </div>
+    <div class="mat-grid">
+      <div class="mat-item">
+        <strong>1. Bản in PDF 2 trang khổ A4 (tỷ lệ 100%)</strong>
+        Tệp <code>BanDoSaoQuay_THPT_KinhMon_A4.pdf</code> gồm Trang 1 (Đĩa sao 33 chòm sao + vòng 12 tháng) và Trang 2 (Mặt che chân trời màu xanh 21° Bắc + vòng 24 giờ).
+      </div>
+      <div class="mat-item">
+        <strong>2. Bìa cứng bồi mặt sau &amp; bìa đề-can trong suốt</strong>
+        Tận dụng bìa cứng sạch để dán gia cố đĩa sao và mặt che giúp bản đồ cứng cáp không cong vênh; kèm 1 tấm bìa đề-can / mica trong suốt kẹp ở giữa.
+      </div>
+      <div class="mat-item">
+        <strong>3. Trục cố định tâm bằng đinh nhỏ + keo nến</strong>
+        Do không tìm mua được đinh ghim càng cua, nhóm dùng 1 chiếc đinh nhỏ làm trục xoay xuyên tâm và súng bắn keo nến để cố định chân đinh, bọc đầu nhọn an toàn.
+      </div>
+      <div class="mat-item">
+        <strong>4. Dụng cụ cắt đo cơ bản</strong>
+        Kéo thủ công, dao rọc giấy (để khoét đường cong bầu dục mịn), thước kẻ kiểm tra thanh tỷ lệ <code>5,0 cm</code> và keo dán giấy / băng dính hai mặt.
+      </div>
+    </div>
+  </section>
+
+  <!-- 03: Detailed 4 steps -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <h2>Chi tiết 4 bước lắp ráp bản đồ sao quay giấy</h2>
+    </div>
+    <div class="step-grid">
+      <div class="step-card">
+        <img src="anh_huong_dan/buoc01_chuan_bi.jpg" alt="Bước 1 in bản mẫu A4 tỷ lệ 100 phần trăm và chuẩn bị dụng cụ">
+        <div class="step-body">
+          <span class="step-tag mono">Bước 01</span>
+          <h3>In bản mẫu 1:1 và kiểm tra thanh thước</h3>
+          <p>In cả 2 trang PDF ở chế độ <strong>Actual Size (100%)</strong>, tuyệt đối không để chế độ tự co trang (<em>Fit to page</em>). Đặt thước kẻ đo thanh kiểm tỷ lệ ở chân trang đúng <strong>5,0 cm</strong> để đảm bảo hai đĩa khớp vòng ngày–giờ.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <img src="anh_huong_dan/buoc02_cat_khoet.jpg" alt="Bước 2 cắt đĩa tròn, dán lên bìa cứng và khoét cửa sổ bầu dục">
+        <div class="step-body">
+          <span class="step-tag mono">Bước 02</span>
+          <h3>Cắt tròn, dán lên bìa cứng và khoét cửa sổ bầu dục</h3>
+          <p>Dán phẳng bản in đĩa sao lên tấm bìa cứng rồi cắt tròn gọn gàng theo viền ngoài vòng tháng. Với mặt che màu xanh, cắt tròn viền ngoài vòng giờ và dùng dao rọc giấy khoét sạch lỗ bầu dục đúng theo đường nét đứt vàng.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <img src="anh_huong_dan/buoc03_kep_decal_dinh.jpg" alt="Bước 3 kẹp bìa đề-can trong suốt ở giữa và ghim đinh cố định tâm">
+        <div class="step-body">
+          <span class="step-tag mono">Bước 03</span>
+          <h3>Kẹp bìa đề-can trong suốt ở giữa và ghim đinh tâm</h3>
+          <p>Đặt tấm <strong>bìa đề-can trong suốt</strong> kẹp giữa mặt che xanh và đĩa sao (che kín cửa sổ bầu dục để giữ điểm tâm Sao Bắc Cực và bảo vệ đĩa sao khi mang ra sân tối). Căn đồng tâm rồi xuyên nhẹ <strong>1 chiếc đinh nhỏ</strong> qua đúng dấu chữ thập đỏ.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <img src="anh_huong_dan/buoc04_keo_nen_hoan_thien.jpg" alt="Bước 4 cố định chân đinh bằng keo nến và bọc đầu nhọn an toàn">
+        <div class="step-body">
+          <span class="step-tag mono">Bước 04</span>
+          <h3>Cố định trục đinh, bọc keo nến an toàn và thử xoay</h3>
+          <p>Ở mặt sau bìa cứng, bắn keo nến cố định chân đinh (chừa độ rơ nhẹ để hai đĩa xoay êm) và <strong>bọc một giọt keo nến tròn dày phủ kín hoàn toàn đầu nhọn của đinh</strong>. Xoay thử vòng ngày trùng mốc 20:00 kiểm tra độ mượt.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-box">
+      <p style="margin-bottom:10px;"><strong>Sơ đồ mặt cắt 4 lớp khi lắp hoàn thiện:</strong></p>
+      <svg viewBox="0 0 760 210" width="100%" height="auto" role="img" aria-label="Sơ đồ cấu tạo 4 lớp bản đồ sao quay giấy">
+        <rect x="24" y="32" width="420" height="22" rx="6" fill="#1e3a8a"/>
+        <rect x="160" y="32" width="148" height="22" fill="#fdfbf7" stroke="#d9b45a" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="24" y="68" width="420" height="16" rx="5" fill="#bae6fd" fill-opacity="0.72" stroke="#0284c7" stroke-width="1.5"/>
+        <rect x="24" y="98" width="420" height="22" rx="6" fill="#0f1d3d"/>
+        <rect x="24" y="134" width="420" height="26" rx="6" fill="#c29563" stroke="#8c6239" stroke-width="1.5"/>
+        <rect x="220" y="20" width="28" height="7" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+        <rect x="231" y="27" width="6" height="160" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+        <path d="M219 160 Q234 174 249 160 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        <circle cx="234" cy="189" r="9.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#1f1b16">
+          <line x1="452" y1="43" x2="482" y2="43" stroke="#1e3a8a" stroke-width="1.5"/>
+          <text x="490" y="48" font-weight="600">1. Mặt che màu xanh (khoét bầu dục 21° N)</text>
+          <line x1="452" y1="76" x2="482" y2="76" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="490" y="81" font-weight="600">2. Bìa đề-can trong suốt kẹp ở giữa</text>
+          <line x1="452" y1="109" x2="482" y2="109" stroke="#0f1d3d" stroke-width="1.5"/>
+          <text x="490" y="114" font-weight="600">3. Đĩa sao xoay (33 chòm sao Việt hóa)</text>
+          <line x1="452" y1="147" x2="482" y2="147" stroke="#8c6239" stroke-width="1.5"/>
+          <text x="490" y="152" font-weight="600">4. Bìa cứng bồi gia cố phía sau</text>
+          <line x1="248" y1="189" x2="482" y2="189" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="490" y="194" font-weight="600" fill="#b45309">Đinh trục + keo nến bọc kín đầu nhọn</text>
+          <text x="234" y="14" text-anchor="middle" font-size="12.5" font-weight="600" fill="#b45309">Tâm Sao Bắc Cực</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="note-block safety">
+      <p><strong>Lưu ý an toàn khi dùng đinh thay ghim càng cua:</strong> Bắt buộc bọc một lớp keo nến tròn dày phủ kín đầu nhọn ở mặt sau và chờ keo nguội hẳn trước khi sử dụng; chỉ xuyên đinh qua chính xác dấu chữ thập đỏ để không làm lệch tâm quay Sao Bắc Cực.</p>
+    </div>
+  </section>
+
+  <!-- 04: Quick usage -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num mono">04</span>
+      <h2>Cách sử dụng nhanh bản đồ sao quay ngoài thực địa</h2>
+    </div>
+    <div class="usage-list">
+      <div class="usage-card">
+        <span class="usage-num mono">Bước A</span>
+        <h4>Xoay khớp ngày và giờ</h4>
+        <p>Xoay đĩa sao sao cho vạch <strong>ngày/tháng</strong> hiện tại trên vòng ngoài trùng khớp với vạch <strong>giờ quan sát</strong> (ví dụ <code>20h</code>) trên mặt che màu xanh.</p>
+      </div>
+      <div class="usage-card">
+        <span class="usage-num mono">Bước B</span>
+        <h4>Giơ bản đồ lên trên đầu</h4>
+        <p>Cầm bản đồ sao <strong>úp xuống phía trên đầu</strong> (không đặt trải trên bàn), hướng chữ <strong>BẮC</strong> trên mặt che về phía hướng Bắc thực tế.</p>
+      </div>
+      <div class="usage-card">
+        <span class="usage-num mono">Bước C</span>
+        <h4>Đối chiếu bầu trời đêm</h4>
+        <p>Khi nhìn ngược lên, hướng <strong>Đông nằm bên trái</strong> và <strong>Tây nằm bên phải</strong> khớp hoàn toàn với vị trí các chòm sao đang thấy trên bầu trời Kinh Môn.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Lớp 10A1 · Trường THPT Kinh Môn, phường Kinh Môn, Hải Phòng</span>
+    <span class="mono">30/11/2026</span>
+  </footer>
+</article>
+
+</body>
+</html>
