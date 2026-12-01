@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng dẫn sử dụng Stellarium PC, nền 360° &amp; Mobile — Trường THPT Kinh Môn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --sheet: #fdfbf7;
+    --raised: #efe9df;
+    --hairline: rgba(31, 27, 22, 0.09);
+    --hairline-strong: rgba(31, 27, 22, 0.18);
+    --text-primary: #1f1b16;
+    --text-secondary: #5e554a;
+    --text-muted: #7b7266;
+    --accent: #1e3a8a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 64px;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .topbar { border-bottom: 1px solid var(--hairline); background-color: var(--bg); position: sticky; top: 0; z-index: 20; }
+  .topbar-inner { max-width: 960px; height: 56px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .back-link { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none; }
+  .back-link:hover { color: var(--text-primary); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; border: 1px solid var(--hairline-strong); background: var(--sheet); color: var(--text-primary); }
+  .btn:hover { background: var(--raised); }
+  .btn-dark { border: none; background: var(--text-primary); color: #fdfbf7; }
+  .btn-dark:hover { background: #342e26; }
+
+  .sheet { max-width: 960px; margin: 32px auto 0; background: var(--sheet); border: 1px solid var(--hairline); border-radius: 16px; padding: 40px 44px; box-shadow: 0 8px 24px rgba(31, 27, 22, 0.05); }
+  .doc-header { padding-bottom: 24px; border-bottom: 1px solid var(--hairline-strong); margin-bottom: 28px; }
+  .doc-kicker { font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 10px; }
+  .doc-sub { font-size: 14px; color: var(--text-secondary); }
+
+  section { padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--hairline); }
+  section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .sec-num { font-size: 13px; font-weight: 500; color: var(--accent); min-width: 24px; }
+  h2 { font-size: 20px; font-weight: 500; line-height: 1.3; }
+  h3 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; color: var(--text-primary); }
+  p, li { font-size: 14.5px; color: var(--text-secondary); }
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 20px; margin-bottom: 12px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 600; color: var(--text-primary); }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: var(--raised); padding: 2px 6px; border-radius: 4px; color: var(--text-primary); }
+  a.inline-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  .coord-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: var(--raised); border: 1px solid var(--hairline); border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; }
+  .c-item { display: flex; flex-direction: column; gap: 3px; }
+  .c-label { font-size: 12px; color: var(--text-muted); }
+  .c-val { font-size: 14.5px; font-weight: 500; color: var(--text-primary); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 12px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--hairline); }
+  tr:last-child td { border-bottom: none; }
+  thead th { background: var(--raised); color: var(--text-primary); font-weight: 500; }
+  td { color: var(--text-secondary); }
+
+  kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 4px; background: var(--raised); border: 1px solid var(--hairline-strong); color: var(--text-primary); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 500; }
+
+  .note-block { background: var(--raised); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 18px; margin-top: 12px; }
+  .note-block p { margin-bottom: 0; color: var(--text-primary); font-size: 14px; }
+
+  .doc-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-muted); }
+
+  @media (max-width: 760px) {
+    .sheet { margin: 16px; padding: 24px 20px; }
+    .coord-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h1 { font-size: 24px; }
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .topbar { display: none !important; }
+    .sheet { margin: 0; padding: 0; max-width: 100%; border: none; box-shadow: none; background: #ffffff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="../index.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      <span>Cổng dự án</span>
+    </a>
+    <div class="topbar-right">
+      <a class="btn" href="vom_troi_3d_thpt_kinh_mon.html">Mở Vòm trời 3D</a>
+      <button type="button" class="btn btn-dark" onclick="window.print()">In / Lưu PDF</button>
+    </div>
+  </div>
+</header>
+
+<article class="sheet">
+  <header class="doc-header">
+    <div class="doc-kicker">Chuyên đề học tập Vật lí 10 · Tập thể lớp 10A1 (Tổ 2) · Trường THPT Kinh Môn</div>
+    <h1>Hướng dẫn cài đặt và sử dụng Stellarium 3D tại Trường THPT Kinh Môn</h1>
+    <p class="doc-sub">Áp dụng đồng bộ cho Stellarium 26.3 bản máy tính (kèm gói nền 360° sân trường thật &amp; kịch bản tự chạy .ssc), Stellarium Mobile trên điện thoại và Vòm trời 3D WebGL.</p>
+  </header>
+
+  <div class="coord-strip">
+    <div class="c-item"><span class="c-label">Vĩ độ (Latitude)</span><span class="c-val mono">20.9874° N</span></div>
+    <div class="c-item"><span class="c-label">Kinh độ (Longitude)</span><span class="c-val mono">106.5505° E</span></div>
+    <div class="c-item"><span class="c-label">Dạng độ-phút-giây</span><span class="c-val mono">20°59'15"N · 106°33'02"E</span></div>
+    <div class="c-item"><span class="c-label">Múi giờ chuẩn</span><span class="c-val mono">UTC+7 (20:00 = 13:00 UTC)</span></div>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num mono">01</span><h2>Cài đặt Stellarium 26.3, tọa độ Kinh Môn và nền 360° sân trường (PC)</h2></div>
+    <ol>
+      <li><strong>Tải phần mềm miễn phí:</strong> Truy cập <a class="inline-link" href="https://stellarium.org/" target="_blank" rel="noopener">stellarium.org</a> (hoặc cài qua <code>winget install Stellarium.Stellarium</code> để tự kiểm tra mã băm SHA-256). Mở phần mềm → nhấn <kbd>F2</kbd> → tab <em>Chính</em> → đổi ngôn ngữ chương trình và bầu trời sang <strong>Tiếng Việt</strong>.</li>
+      <li><strong>Nạp vị trí cố định Trường THPT Kinh Môn:</strong> Mở <code>%APPDATA%\Stellarium\data</code> và chép tệp <code>stellarium/user_locations.txt</code> vào. Trong Stellarium nhấn <kbd>F6</kbd>, chọn <strong>Truong THPT Kinh Mon</strong> và tích <em>Sử dụng vị trí hiện tại làm mặc định</em>.</li>
+      <li><strong>Nạp gói nền toàn cảnh 360° sân trường thật:</strong> Chép cả thư mục <code>stellarium/landscape_thpt_kinh_mon</code> vào <code>%APPDATA%\Stellarium\landscapes\</code>. Nhấn <kbd>F4</kbd> → tab <em>Phong cảnh</em> → chọn <strong>Truong THPT Kinh Mon (360 Thuc te)</strong>.</li>
+      <li><strong>Chạy kịch bản mô phỏng 4 phân đoạn:</strong> Nhấn <kbd>F12</kbd> mở <em>Script Console</em> → mở tệp <code>stellarium/thpt_kinh_mon_sky_demo.ssc</code> → nhấn <strong>Run</strong> để trình chiếu tự động từ tìm Sao Bắc Cực, chuyển động nhật động đến Đường Hoàng Đạo.</li>
+    </ol>
+    <div class="note-block">
+      <p><strong>Mẹo nếu máy không cài được phần mềm:</strong> Mở trực tiếp ứng dụng <a class="inline-link" href="vom_troi_3d_thpt_kinh_mon.html">Vòm trời sao 3D WebGL sân trường 360°</a> (chạy ngay trên trình duyệt, không cần cài đặt hay mạng Internet) hoặc <a class="inline-link" href="https://stellarium-web.org/" target="_blank" rel="noopener">stellarium-web.org</a>.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num mono">02</span><h2>Cài đặt tọa độ trên Stellarium Mobile (Điện thoại)</h2></div>
+    <ol>
+      <li>Mở ứng dụng <strong>Stellarium Mobile</strong> → chạm vào tên địa điểm góc dưới bên trái (hoặc bấm menu <code>≡</code> → <strong>Vị trí / Location</strong>).</li>
+      <li>Nếu đang đứng tại sân trường: bật <strong>Dùng GPS (Use GPS)</strong>. Nếu đang ở nhà: <strong>tắt GPS</strong> rồi nhập thủ công vĩ độ <code>20.9874° N</code>, kinh độ <code>106.5505° E</code> (độ cao <code>10 m</code>).</li>
+      <li>Quay hướng <strong>Bắc (N)</strong>, chạm vào <strong>Sao Bắc Cực (Polaris)</strong> kiểm tra độ cao góc hiện xấp xỉ <code>20°–21°</code> là tọa độ đã khớp đúng Kinh Môn. Đặt điện thoại cạnh bản đồ giấy ở cùng ngày giờ để đối chiếu trực tiếp.</li>
+    </ol>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num mono">03</span><h2>Bộ phím tắt chính khi trình diễn Stellarium trên lớp</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:18%;">Phím tắt</th><th style="width:82%;">Chức năng thực hành</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>F6</kbd> / <kbd>F5</kbd></td><td>Chọn vị trí <strong>Trường THPT Kinh Môn</strong> / chỉnh ngày giờ quan sát (mặc định <code>20:00</code>)</td></tr>
+          <tr><td><kbd>C</kbd> · <kbd>V</kbd> · <kbd>R</kbd></td><td>Bật/tắt đường nối, tên tiếng Việt và hình vẽ minh họa các chòm sao</td></tr>
+          <tr><td><kbd>Q</kbd> · <kbd>E</kbd></td><td>Bật/tắt 4 hướng Đông – Tây – Nam – Bắc và lưới tọa độ xích đạo quanh Sao Bắc Cực</td></tr>
+          <tr><td><kbd>L</kbd> · <kbd>K</kbd> · <kbd>J</kbd></td><td>Tua nhanh nhật động (<code>L</code>), trở về thời gian thực (<code>K</code>) hoặc tua ngược (<code>J</code>)</td></tr>
+          <tr><td><kbd>F12</kbd></td><td>Mở bảng chạy nhanh kịch bản tự động <code>thpt_kinh_mon_sky_demo.ssc</code></td></tr>
+          <tr><td><kbd>Ctrl + N</kbd></td><td>Bật/tắt chế độ đêm đỏ (Night Mode) khi quan sát thực địa ngoài sân trường</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Tập thể lớp 10A1 · Trường THPT Kinh Môn, phường Kinh Môn, Hải Phòng</span>
+    <span class="mono">30/11/2026</span>
+  </footer>
+</article>
+
+</body>
+</html>
