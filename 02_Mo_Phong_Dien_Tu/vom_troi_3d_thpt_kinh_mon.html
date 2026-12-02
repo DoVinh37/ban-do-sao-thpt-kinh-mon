@@ -391,10 +391,90 @@
   }
   .hint-pill.faded { opacity: 0; }
 
+  /* Floating On-Screen Star / Constellation Info Popup */
+  .sky-popup {
+    position: fixed;
+    left: 14px;
+    bottom: 84px;
+    z-index: 22;
+    width: 348px;
+    max-width: calc(100vw - 28px);
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid rgba(217, 180, 90, 0.45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .sky-popup.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .popup-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .popup-kicker {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+  .popup-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .popup-close:hover { color: var(--text-primary); border-color: var(--accent); }
+  .popup-title {
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+  .popup-star {
+    font-size: 12px;
+    color: var(--accent);
+    line-height: 1.45;
+  }
+  .popup-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .popup-foot {
+    margin-top: 2px;
+    padding-top: 7px;
+    border-top: 1px solid var(--hairline);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   @media (max-width: 960px) {
     .top-center { display: none; }
     .drawer { width: calc(100vw - 24px); max-width: 320px; }
     .hint-pill { display: none; }
+    .sky-popup { bottom: 116px; width: calc(100vw - 28px); }
   }
 </style>
 </head>
@@ -443,7 +523,23 @@
 </header>
 
 <div class="hint-pill glass" id="hintPill">
-  Kéo chuột / vuốt màn hình để xoay 360° quanh sân trường · Cuộn để phóng to · Bấm vào ngôi sao để tra thông số
+  Kéo chuột / vuốt để xoay 360° quanh sân trường · Cuộn để phóng to · Bấm trực tiếp vào chòm sao hoặc ngôi sao để hiện thông tin
+</div>
+
+<div class="sky-popup glass" id="skyPopup" role="dialog" aria-label="Thông tin chòm sao và ngôi sao đang chọn">
+  <div class="popup-top">
+    <div>
+      <div class="popup-kicker mono" id="popupKicker">CHÒM SAO · URSA MINOR</div>
+      <div class="popup-title" id="popupTitle">Gấu Nhỏ (Ursa Minor)</div>
+    </div>
+    <button type="button" class="popup-close" id="popupClose" aria-label="Đóng thẻ thông tin">×</button>
+  </div>
+  <div class="popup-star mono" id="popupMeta">Sao Bắc Cực (Polaris) · Cao 21.6° · Az 0.4° (Bắc) · Mag 1.98</div>
+  <div class="popup-desc" id="popupDesc">Chứa Sao Bắc Cực (Polaris) ở đầu đuôi — mốc định hướng quan trọng nhất ở Bắc bán cầu.</div>
+  <div class="popup-foot mono">
+    <span id="popupCount">Số sao chính: 7 sao</span>
+    <span id="popupSkyState">Vượt mái nhà</span>
+  </div>
 </div>
 
 <aside class="drawer glass" id="drawer" aria-label="Bảng điều khiển vòm trời 3D">
@@ -602,7 +698,8 @@
     showPointer: true,
     showGround: true,
     selectedStarId: 'polaris',
-    selectedConstId: 'UMi'
+    selectedConstId: 'UMi',
+    popupOpen: true
   };
 
   // DOM
@@ -632,6 +729,19 @@
   const searchInput = document.getElementById('searchInput');
   const searchList = document.getElementById('searchList');
   const infoCard = document.getElementById('infoCard');
+  const skyPopup = document.getElementById('skyPopup');
+  const popupKicker = document.getElementById('popupKicker');
+  const popupTitle = document.getElementById('popupTitle');
+  const popupMeta = document.getElementById('popupMeta');
+  const popupDesc = document.getElementById('popupDesc');
+  const popupCount = document.getElementById('popupCount');
+  const popupSkyState = document.getElementById('popupSkyState');
+  const popupClose = document.getElementById('popupClose');
+
+  popupClose.addEventListener('click', () => {
+    state.popupOpen = false;
+    skyPopup.classList.remove('is-open');
+  });
 
   let W = 0, H = 0, DPR = 1;
 
@@ -835,8 +945,18 @@
     return dirs[Math.round(d / 45) % 8];
   }
 
-  // Track projected bright stars for hit-testing
+  // Track projected bright stars, constellation labels & stick segments for easy click-to-inspect
   let hitStars = [];
+  let hitLabels = [];
+  let hitLines = [];
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-4) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
 
   function drawSkyAndHud(now) {
     const cam = getCameraBasis();
@@ -944,6 +1064,7 @@
     }
 
     // 6. Constellation stick lines
+    hitLines = [];
     if (state.showLines) {
       CONSTELLATIONS.forEach(c => {
         const isSel = c.id === state.selectedConstId;
@@ -959,6 +1080,7 @@
           if (Math.hypot(pa.p.sx - pb.p.sx, pa.p.sy - pb.p.sy) > W * 1.4) return;
           skyCtx.moveTo(pa.p.sx, pa.p.sy);
           skyCtx.lineTo(pb.p.sx, pb.p.sy);
+          hitLines.push({ c, x1: pa.p.sx, y1: pa.p.sy, x2: pb.p.sx, y2: pb.p.sy });
         });
         skyCtx.stroke();
       });
@@ -1077,6 +1199,7 @@
     });
 
     // Constellation & key star Vietnamese labels (occluded cleanly behind real school roofline)
+    hitLabels = [];
     if (state.showLabels) {
       hudCtx.textAlign = 'center';
       hudCtx.font = '500 11.5px "IBM Plex Sans", sans-serif';
@@ -1088,6 +1211,8 @@
         const { sx, sy } = item.p;
         if (sx < 30 || sx > W - 30 || sy < 72 || sy > H - 80) return;
         const isSel = c.id === state.selectedConstId;
+        const tw = hudCtx.measureText(c.vi).width;
+        hitLabels.push({ c, x1: sx - tw / 2 - 12, x2: sx + tw / 2 + 12, y1: sy - 26, y2: sy + 4 });
         hudCtx.fillStyle = 'rgba(4, 8, 16, 0.72)';
         hudCtx.fillText(c.vi, sx + 1, sy - 11);
         hudCtx.fillStyle = isSel ? '#d9b45a' : (c.zodiac ? 'rgba(242, 212, 138, 0.92)' : 'rgba(214, 228, 255, 0.88)');
@@ -1151,22 +1276,48 @@
   function updateInspector(id, hor) {
     const s = STARS[id];
     if (!s) return;
-    const c = starToConst[id];
+    const c = (state.selectedConstId && CONSTELLATIONS.find(x => x.id === state.selectedConstId)) || starToConst[id];
     const azDeg = (((hor.az * RAD) % 360) + 360) % 360;
     const altDeg = hor.alt * RAD;
     const roofDeg = getRoofAltDeg(hor.az);
     const title = s[4] ? `${s[4]} (${s[5]})` : s[5];
     infoCard.querySelector('.info-name').textContent = c ? `${title} · ${c.vi}` : title;
     let status = '';
+    let skyTag = '';
     if (altDeg <= 0) {
       status = `Dưới chân trời (${altDeg.toFixed(1)}°)`;
+      skyTag = 'Đang ở dưới chân trời';
     } else if (state.showGround && horizonProfile && altDeg < roofDeg - 0.5) {
       status = `Bị tòa nhà che (sao ${altDeg.toFixed(1)}° < mái ~${Math.round(roofDeg)}°)`;
+      skyTag = `Khuất sau mái (~${Math.round(roofDeg)}°)`;
     } else {
       status = `Cao ${altDeg.toFixed(1)}° (vượt mái ~${Math.round(Math.max(0, roofDeg))}°)`;
+      skyTag = `Thấy rõ trên trời (mái ~${Math.round(Math.max(0, roofDeg))}°)`;
     }
-    document.getElementById('infoCoords').textContent = `${status} · Az ${azDeg.toFixed(1)}° (${compassLabel(azDeg)}) · Mag ${s[2].toFixed(2)}`;
-    document.getElementById('infoDesc').textContent = c ? c.desc : 'Ngôi sao tham chiếu sáng trên bầu trời vĩ độ 21° Bắc.';
+    const coordLine = `${status} · Az ${azDeg.toFixed(1)}° (${compassLabel(azDeg)}) · Mag ${s[2].toFixed(2)}`;
+    const descText = c ? c.desc : 'Ngôi sao tham chiếu sáng trên bầu trời vĩ độ 21° Bắc.';
+    document.getElementById('infoCoords').textContent = coordLine;
+    document.getElementById('infoDesc').textContent = descText;
+
+    // Sync floating on-screen constellation/star info card
+    if (c) {
+      const uniqueStars = new Set();
+      c.lines.forEach(([a, b]) => { uniqueStars.add(a); uniqueStars.add(b); });
+      if (c.labelStar) uniqueStars.add(c.labelStar);
+      popupKicker.textContent = (c.zodiac ? 'CHÒM SAO HOÀNG ĐẠO · ' : 'CHÒM SAO · ') + c.en.toUpperCase();
+      popupTitle.textContent = `${c.vi} (${c.en})`;
+      popupMeta.textContent = `Sao chính: ${title} · ${coordLine}`;
+      popupDesc.textContent = descText;
+      popupCount.textContent = `Số sao chính: ${uniqueStars.size} sao`;
+    } else {
+      popupKicker.textContent = 'NGÔI SAO SÁNG';
+      popupTitle.textContent = title;
+      popupMeta.textContent = coordLine;
+      popupDesc.textContent = descText;
+      popupCount.textContent = `Cấp sao biểu kiến: ${s[2].toFixed(2)}`;
+    }
+    popupSkyState.textContent = skyTag;
+    skyPopup.classList.toggle('is-open', !!state.popupOpen);
   }
 
   // Smooth camera animation + diurnal playback loop
@@ -1251,16 +1402,50 @@
     if (!dragging) return;
     dragging = false;
     if (!moved) {
-      // Hit-test nearest bright star
-      let best = null, bestD = 24;
+      const mx = e.clientX, my = e.clientY;
+      // 1. Direct click on a constellation Vietnamese name label
+      let hitLbl = null;
+      for (let i = 0; i < hitLabels.length; i++) {
+        const L = hitLabels[i];
+        if (mx >= L.x1 && mx <= L.x2 && my >= L.y1 && my <= L.y2) { hitLbl = L.c; break; }
+      }
+      if (hitLbl) {
+        state.selectedConstId = hitLbl.id;
+        state.selectedStarId = hitLbl.labelStar || (hitLbl.lines[0] && hitLbl.lines[0][0]) || state.selectedStarId;
+        state.popupOpen = true;
+        return;
+      }
+
+      // 2. Click on nearest bright star
+      let best = null, bestD = 28;
       for (let i = 0; i < hitStars.length; i++) {
-        const d = Math.hypot(hitStars[i].sx - e.clientX, hitStars[i].sy - e.clientY);
+        const d = Math.hypot(hitStars[i].sx - mx, hitStars[i].sy - my);
         if (d < bestD) { bestD = d; best = hitStars[i]; }
       }
       if (best) {
         state.selectedStarId = best.id;
         state.selectedConstId = starToConst[best.id] ? starToConst[best.id].id : null;
+        state.popupOpen = true;
+        return;
       }
+
+      // 3. Click on any stick line of a constellation
+      let bestLine = null, bestLD = 14;
+      for (let i = 0; i < hitLines.length; i++) {
+        const seg = hitLines[i];
+        const d = distToSegment(mx, my, seg.x1, seg.y1, seg.x2, seg.y2);
+        if (d < bestLD) { bestLD = d; bestLine = seg.c; }
+      }
+      if (bestLine) {
+        state.selectedConstId = bestLine.id;
+        state.selectedStarId = bestLine.labelStar || (bestLine.lines[0] && bestLine.lines[0][0]) || state.selectedStarId;
+        state.popupOpen = true;
+        return;
+      }
+
+      // 4. Clicked empty sky -> dismiss floating popup cleanly
+      state.popupOpen = false;
+      skyPopup.classList.remove('is-open');
     }
   });
 
@@ -1420,6 +1605,7 @@
         const hor = eqToHoriz(s[0], s[1], getLSTRad(jd));
         state.selectedStarId = it.starId;
         state.selectedConstId = it.constId;
+        state.popupOpen = true;
         state.targetAz = (((hor.az * RAD) % 360) + 360) % 360;
         state.targetAlt = Math.max(-15, Math.min(88, hor.alt * RAD));
       });
